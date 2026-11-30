@@ -27,13 +27,20 @@ public struct AppleScriptRepeat: AppRepeatScripting {
     }
 
     public func repeating(in bundleIdentifier: String) async -> Bool? {
-        guard supports(bundleIdentifier), await Self.permission(for: bundleIdentifier, ask: false) else { return nil }
+        guard supports(bundleIdentifier), await Self.mayScript(bundleIdentifier) else { return nil }
         return await Self.run("tell application id \"\(bundleIdentifier)\" to return repeating")
     }
 
     public func setRepeating(_ isOn: Bool, in bundleIdentifier: String) async -> Bool {
-        guard supports(bundleIdentifier), await Self.permission(for: bundleIdentifier, ask: true) else { return false }
-        let source = "tell application id \"\(bundleIdentifier)\" to set repeating to \(isOn)"
+        guard supports(bundleIdentifier) else { return false }
+        // No permission check first: asking through AEDeterminePermissionToAutomateTarget
+        // can wait forever without showing the prompt. Sending the event shows the prompt
+        // itself when needed, and a refusal comes back as an error (-1743).
+        let source = """
+            with timeout of 60 seconds
+                tell application id "\(bundleIdentifier)" to set repeating to \(isOn)
+            end timeout
+            """
         return await Self.run(source) != nil
     }
 
@@ -41,14 +48,20 @@ public struct AppleScriptRepeat: AppRepeatScripting {
     /// the user, and the notch mustn't freeze meanwhile.
     private static let queue = DispatchQueue(label: "app.liova.repeat-scripting", qos: .userInitiated)
 
-    private static func permission(for bundleIdentifier: String, ask: Bool) async -> Bool {
-        await withCheckedContinuation { continuation in
-            queue.async {
+    /// Whether Liova may already script the app, never asking. Gives up (false) after a
+    /// moment, so a check that hangs can't hold the notch's repeat button hostage.
+    private static func mayScript(_ bundleIdentifier: String) async -> Bool {
+        let once = ResumeOnce()
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
                 let target = NSAppleEventDescriptor(bundleIdentifier: bundleIdentifier)
                 let status = AEDeterminePermissionToAutomateTarget(
-                    target.aeDesc, typeWildCard, typeWildCard, ask
+                    target.aeDesc, typeWildCard, typeWildCard, false
                 )
-                continuation.resume(returning: status == noErr)
+                if once.claim() { continuation.resume(returning: status == noErr) }
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
+                if once.claim() { continuation.resume(returning: false) }
             }
         }
     }
@@ -62,5 +75,19 @@ public struct AppleScriptRepeat: AppRepeatScripting {
                 continuation.resume(returning: error == nil ? result?.booleanValue ?? false : nil)
             }
         }
+    }
+}
+
+/// Lets exactly one of two racing callbacks resume a continuation.
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+
+    func claim() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
     }
 }
