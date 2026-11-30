@@ -10,6 +10,25 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-30
+
+### Added
+
+- **Liquid Glass on macOS 26.** The volume and brightness side bars, the Shelf's drop zones
+  and the graphs on the System page are now the system's glass. macOS 14 and 15 look as
+  before, and the closed notch stays black.
+
+### Changed
+
+- **Reduce Motion is respected everywhere.** With Reduce Motion on (System Settings →
+  Accessibility → Display) the notch opens and closes with a short ease instead of a spring,
+  and nothing bounces, slides in or changes size: icons, cards and list items only fade.
+
+### Fixed
+
+- **Repeat works with Spotify.** The repeat button in the notch turns Spotify's repeat on and
+  off.
+
 ## [1.6.0] - 2026-11-19
 
 ### Added
