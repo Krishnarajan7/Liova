@@ -93,14 +93,15 @@ struct NotchRootView: View {
                 .frame(width: compact.bodyWidth, height: compact.height, alignment: .top)
                 .opacity(isExpanded ? 0 : 1)
                 .accessibilityHidden(true) // the surface speaks for the closed notch
-                .scaleEffect(isExpanded ? 0.85 : 1)
+                .scaleEffect(Motion.scale(isExpanded ? 0.85 : 1))
                 .animation(isExpanded ? Motion.contentOut : Motion.compactContentIn, value: isExpanded)
                 .environment(\.notchCompactVisible, compactVisible)
                 // Arrives once the ears have grown; leaves before they shrink, so nothing is
                 // squeezed by the closing shape.
                 .transition(.asymmetric(
-                    insertion: .opacity.combined(with: .scale(scale: 0.8)).animation(Motion.compactContentIn),
-                    removal: .opacity.combined(with: .scale(scale: 0.8)).animation(Motion.contentOut)
+                    insertion: .opacity.combined(with: .scale(scale: Motion.scale(0.8)))
+                        .animation(Motion.compactContentIn),
+                    removal: .opacity.combined(with: .scale(scale: Motion.scale(0.8))).animation(Motion.contentOut)
                 ))
             }
             if model.keepsExpandedContent || isExpanded {
@@ -108,7 +109,7 @@ struct NotchRootView: View {
                     .frame(width: expanded.bodyWidth, height: expanded.height)
                     .environment(\.notchFileDragActive, model.isFileDragActive)
                     .opacity(isExpanded ? 1 : 0)
-                    .scaleEffect(isExpanded ? 1 : 0.96, anchor: .top)
+                    .scaleEffect(Motion.scale(isExpanded ? 1 : 0.96), anchor: .top)
                     .animation(isExpanded ? Motion.expandedContentIn : Motion.contentOut, value: isExpanded)
                     .allowsHitTesting(isExpanded)
                     .accessibilityHidden(!isExpanded)

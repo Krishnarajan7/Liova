@@ -1,5 +1,6 @@
 import AppKit
 import LiovaCore
+import LiovaUI
 import Observation
 import SwiftUI
 
@@ -108,7 +109,7 @@ public final class SideHUDController {
             model.limitHits += 1
         }
         // A little overshoot, so the fill lands rather than stops.
-        withAnimation(.spring(response: 0.26, dampingFraction: 0.78)) {
+        withAnimation(Motion.spring(response: 0.26, dampingFraction: 0.78)) {
             model.state = state
             model.isVisible = true
         }
@@ -144,7 +145,7 @@ public final class SideHUDController {
     public func hide() {
         hideTask?.cancel()
         guard model.isVisible else { return }
-        withAnimation(.spring(response: 0.35, dampingFraction: 1)) {
+        withAnimation(Motion.spring(response: 0.35, dampingFraction: 1)) {
             model.isVisible = false
         }
         hideTask = Task { [weak self] in
@@ -233,13 +234,14 @@ struct SideHUDView: View {
         LevelPill(state: model.state)
             // A press at either end still answers: the pill gives, like a button at its stop.
             .keyframeAnimator(initialValue: 0.0, trigger: model.limitHits) { pill, squash in
-                pill.scaleEffect(x: 1 + squash * 0.05, y: 1 - squash * 0.04)
+                pill.scaleEffect(x: Motion.scale(1 + squash * 0.05), y: Motion.scale(1 - squash * 0.04))
             } keyframes: { _ in
                 CubicKeyframe(1, duration: 0.09)
                 SpringKeyframe(0, duration: 0.3, spring: .bouncy)
             }
             .environment(\.colorScheme, .dark)
-            .offset(x: model.isVisible ? 0 : (model.edge == .trailing ? 80 : -80))
+            // Under Reduce Motion it fades in where it stands instead of sliding in.
+            .offset(x: model.isVisible || Motion.reducesMotion ? 0 : (model.edge == .trailing ? 80 : -80))
             .opacity(model.isVisible ? 1 : 0)
             .frame(
                 maxWidth: .infinity,
@@ -264,7 +266,6 @@ private struct LevelPill: View {
         GeometryReader { proxy in
             let filled = proxy.size.height * state.shownLevel
             ZStack(alignment: .bottom) {
-                Color(white: 0.11).opacity(0.94)
                 state.scale
                     .mask(alignment: .bottom) { Rectangle().frame(height: filled) }
                 symbol(.white.opacity(0.92))
@@ -274,8 +275,13 @@ private struct LevelPill: View {
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .clipShape(Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.22), lineWidth: 0.75))
-        .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        // Glass on macOS 26, which brings its own rim and shadow; the dark case before it.
+        .glassSurface(in: Capsule(style: .continuous)) {
+            Capsule(style: .continuous)
+                .fill(Color(white: 0.11).opacity(0.94))
+                .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.22), lineWidth: 0.75))
+                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        }
     }
 
     /// Pinned near the bottom, so it's covered (and turns dark) from about a sixth up.
@@ -348,7 +354,7 @@ private struct EdgeLight: View {
             .frame(width: 7, height: 7)
             .shadow(color: color.opacity(0.8), radius: 3)
             .keyframeAnimator(initialValue: 0.0, trigger: model.limitHits) { bead, swell in
-                bead.scaleEffect(1 + swell * 0.9)
+                bead.scaleEffect(Motion.scale(1 + swell * 0.9))
             } keyframes: { _ in
                 CubicKeyframe(1, duration: 0.09)
                 SpringKeyframe(0, duration: 0.3, spring: .bouncy)
@@ -370,7 +376,10 @@ private struct EdgeLight: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 8)
         .frame(height: Self.labelHeight)
-        .background(Color(white: 0.11).opacity(0.9), in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.5))
+        .glassSurface(in: Capsule()) {
+            Capsule()
+                .fill(Color(white: 0.11).opacity(0.9))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.5))
+        }
     }
 }

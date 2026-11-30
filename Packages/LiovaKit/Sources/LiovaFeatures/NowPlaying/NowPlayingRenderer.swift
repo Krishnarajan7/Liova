@@ -121,7 +121,7 @@ private struct CompactLyricLine: View {
         .frame(maxWidth: .infinity)
         .frame(height: 17)
         .clipped()
-        .animation(.spring(response: 0.38, dampingFraction: 0.9), value: feature.lineIndex)
+        .animation(Motion.spring(response: 0.38, dampingFraction: 0.9), value: feature.lineIndex)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(line))
     }
@@ -210,7 +210,7 @@ private struct LyricsLines: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
-        .animation(.spring(response: 0.38, dampingFraction: 0.9), value: index)
+        .animation(Motion.spring(response: 0.38, dampingFraction: 0.9), value: index)
         .onAppear { feature.viewerAppeared() }
         .onDisappear { feature.viewerLeft() }
         .accessibilityElement(children: .ignore)

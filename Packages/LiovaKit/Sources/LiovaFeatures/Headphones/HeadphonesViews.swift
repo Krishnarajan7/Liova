@@ -67,7 +67,7 @@ private struct HeadphonesGlyph: View {
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.white)
             .opacity(isLeaving ? 1 - 0.6 * slash : (arrived ? 1 : 0))
-            .scaleEffect(isLeaving ? 1 - 0.1 * slash : (arrived ? 1 : 0.5))
+            .scaleEffect(Motion.scale(isLeaving ? 1 - 0.1 * slash : (arrived ? 1 : 0.5)))
             .offset(y: isLeaving || arrived ? 0 : -7)
             .overlay {
                 if isLeaving {
@@ -82,7 +82,7 @@ private struct HeadphonesGlyph: View {
                 if isLeaving {
                     withAnimation(.easeInOut(duration: 0.4).delay(0.2)) { slash = 1 }
                 } else {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.1)) { arrived = true }
+                    withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.6).delay(0.1)) { arrived = true }
                 }
             }
     }
@@ -331,7 +331,7 @@ private struct ModeButton: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.12), value: isHovered)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isSelected)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.85), value: isSelected)
         .help(mode.title)
         .accessibilityLabel(Text(mode.title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])

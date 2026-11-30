@@ -95,7 +95,7 @@ private struct DeviceRow: View {
                 if isCurrent {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10, weight: .bold))
-                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                        .transition(.opacity.combined(with: .scale(scale: Motion.scale(0.6))))
                 }
             }
             .foregroundStyle(.white.opacity(isCurrent ? 1 : isHovered ? 0.9 : 0.65))
@@ -110,7 +110,7 @@ private struct DeviceRow: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.14), value: isHovered)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isCurrent)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.85), value: isCurrent)
         .help(isCurrent ? "\(device.name) is in use" : "Use \(device.name)")
         .accessibilityLabel(Text(device.name))
         .accessibilityValue(Text(isCurrent ? "In use" : ""))

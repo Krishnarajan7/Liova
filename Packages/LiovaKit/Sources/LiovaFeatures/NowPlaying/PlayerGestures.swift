@@ -1,6 +1,7 @@
 import AppKit
 import LiovaCore
 import LiovaProviders
+import LiovaUI
 import SwiftUI
 
 /// Repeat in the player: off, all, one. Shown only for players that report repeat, so it's
@@ -131,10 +132,10 @@ private struct TrackSwipe: ViewModifier {
                 if feature.hapticsEnabled {
                     NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
                 }
-                withAnimation(.spring(response: 0.18, dampingFraction: 0.9)) {
+                withAnimation(Motion.spring(response: 0.18, dampingFraction: 0.9)) {
                     nudge = direction == .right ? 14 : -14
                 }
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.12)) {
+                withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.7).delay(0.12)) {
                     nudge = 0
                 }
             })

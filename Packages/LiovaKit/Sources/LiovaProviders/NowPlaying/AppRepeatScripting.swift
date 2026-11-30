@@ -37,10 +37,10 @@ public struct AppleScriptRepeat: AppRepeatScripting {
         // can wait forever without showing the prompt. Sending the event shows the prompt
         // itself when needed, and a refusal comes back as an error (-1743).
         let source = """
-            with timeout of 60 seconds
-                tell application id "\(bundleIdentifier)" to set repeating to \(isOn)
-            end timeout
-            """
+        with timeout of 60 seconds
+            tell application id "\(bundleIdentifier)" to set repeating to \(isOn)
+        end timeout
+        """
         return await Self.run(source) != nil
     }
 
@@ -58,10 +58,14 @@ public struct AppleScriptRepeat: AppRepeatScripting {
                 let status = AEDeterminePermissionToAutomateTarget(
                     target.aeDesc, typeWildCard, typeWildCard, false
                 )
-                if once.claim() { continuation.resume(returning: status == noErr) }
+                if once.claim() {
+                    continuation.resume(returning: status == noErr)
+                }
             }
             DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
-                if once.claim() { continuation.resume(returning: false) }
+                if once.claim() {
+                    continuation.resume(returning: false)
+                }
             }
         }
     }
@@ -86,7 +90,9 @@ private final class ResumeOnce: @unchecked Sendable {
     func claim() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        if done { return false }
+        if done {
+            return false
+        }
         done = true
         return true
     }

@@ -1,4 +1,5 @@
 import LiovaProviders
+import LiovaUI
 import SwiftUI
 
 /// Battery level beside the camera in the open notch: always there, green with a bolt while
@@ -32,7 +33,7 @@ public struct BatteryStatusView: View {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.green)
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(.scale(scale: Motion.scale(0)).combined(with: .opacity))
                 }
                 if detail != .icon {
                     Text("\(snapshot.percentage)%")
@@ -44,7 +45,7 @@ public struct BatteryStatusView: View {
                 }
                 MiniBattery(level: Double(snapshot.percentage) / 100, color: color)
             }
-            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: charging)
+            .animation(Motion.spring(response: 0.35, dampingFraction: 0.8), value: charging)
             .animation(.easeOut(duration: 0.3), value: snapshot.percentage)
             .fixedSize()
             .help("\(snapshot.percentage)%, \(charging ? "charging" : "on battery")")

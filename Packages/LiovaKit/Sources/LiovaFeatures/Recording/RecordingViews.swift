@@ -50,7 +50,7 @@ struct RecordingDot: View {
                 Image(systemName: "pause.fill")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(RecordingColors.paused)
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    .transition(.scale(scale: Motion.scale(0.5)).combined(with: .opacity))
             } else {
                 Circle()
                     .fill(RecordingColors.live)
@@ -58,7 +58,7 @@ struct RecordingDot: View {
                     .shadow(color: RecordingColors.live.opacity(breathing ? 0.8 : 0.2), radius: breathing ? 4 : 1)
                     .scaleEffect(breathing ? 1 : 0.82)
                     .opacity(breathing ? 1 : 0.7)
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    .transition(.scale(scale: Motion.scale(0.5)).combined(with: .opacity))
             }
         }
         .frame(width: 14, height: 14)
@@ -171,7 +171,7 @@ struct RoundButton: View {
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 38, height: 38)
                     .background(fill.opacity(isHovered ? 1 : 0.85), in: Circle())
-                    .scaleEffect(isHovered ? 1.06 : 1)
+                    .scaleEffect(Motion.scale(isHovered ? 1.06 : 1))
                 Text(label)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
@@ -198,7 +198,7 @@ public struct RecordingPage: View {
         Group {
             if feature.recording != nil {
                 RecordingControls(feature: feature)
-                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                    .transition(.opacity.combined(with: .scale(scale: Motion.scale(0.97))))
             } else {
                 HStack(spacing: 10) {
                     StartTile(
@@ -207,7 +207,7 @@ public struct RecordingPage: View {
                     ) { feature.openScreenToolbar() }
                     obsTile
                 }
-                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                .transition(.opacity.combined(with: .scale(scale: Motion.scale(0.97))))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

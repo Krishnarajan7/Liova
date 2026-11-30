@@ -34,7 +34,7 @@ public struct ShelfPage: View {
                     .frame(width: 150)
                 }
                 .frame(height: NotchLayout.fullPageHeight)
-                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                .transition(.opacity.combined(with: .scale(scale: Motion.scale(0.97))))
             } else if feature.items.isEmpty {
                 EmptyShelf()
                     .transition(.opacity)
@@ -44,8 +44,8 @@ public struct ShelfPage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isDragging)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: feature.items.isEmpty)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.85), value: isDragging)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.85), value: feature.items.isEmpty)
     }
 }
 
@@ -75,7 +75,19 @@ private struct DropZone: View {
         }
         .foregroundStyle(isTargeted ? tint : .white.opacity(0.75))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The dashed outline says "drop here" on every macOS; what it's drawn on is glass
+        // tinted with the zone's colour on macOS 26.
         .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(
+                    tint.opacity(isTargeted ? 0.8 : 0.22),
+                    style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])
+                )
+        }
+        .glassSurface(
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            tint: tint.opacity(isTargeted ? 0.3 : 0.1)
+        ) {
             // Solid enough to hide what's behind a glass notch.
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.black.opacity(0.35))
@@ -83,16 +95,9 @@ private struct DropZone: View {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(tint.opacity(isTargeted ? 0.16 : 0.05))
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(
-                            tint.opacity(isTargeted ? 0.8 : 0.22),
-                            style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])
-                        )
-                )
         }
-        .scaleEffect(isTargeted ? 1.02 : 1)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isTargeted)
+        .scaleEffect(Motion.scale(isTargeted ? 1.02 : 1))
+        .animation(Motion.spring(response: 0.25, dampingFraction: 0.75), value: isTargeted)
         .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
             Task { @MainActor in
                 let urls = await Self.urls(from: providers)

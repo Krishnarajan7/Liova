@@ -208,7 +208,8 @@ public struct TimersPage: View {
                                 TimerRow(timer: timer, feature: feature)
                                     .transition(.asymmetric(
                                         insertion: .move(edge: .top).combined(with: .opacity),
-                                        removal: .scale(scale: 0.9, anchor: .leading).combined(with: .opacity)
+                                        removal: .scale(scale: Motion.scale(0.9), anchor: .leading)
+                                            .combined(with: .opacity)
                                     ))
                             }
                         }

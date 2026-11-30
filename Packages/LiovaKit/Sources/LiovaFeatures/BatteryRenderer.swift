@@ -82,7 +82,7 @@ private struct BatteryGlyph: View {
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.6), radius: 1)
                         .frame(maxWidth: .infinity)
-                        .scaleEffect(boltVisible ? 1 : (style == .onBattery ? 1.4 : 0.2))
+                        .scaleEffect(Motion.scale(boltVisible ? 1 : (style == .onBattery ? 1.4 : 0.2)))
                         .offset(y: boltVisible || style != .onBattery ? 0 : -9)
                         .opacity(boltVisible ? 1 : 0)
                 }
@@ -97,7 +97,7 @@ private struct BatteryGlyph: View {
                 // The bolt starts in place, then flies up and away as the fill cools.
                 shownLevel = level
                 boltVisible = true
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.7).delay(0.25)) {
+                withAnimation(Motion.spring(response: 0.45, dampingFraction: 0.7).delay(0.25)) {
                     boltVisible = false
                 }
                 withAnimation(.easeInOut(duration: 0.8).delay(0.3)) {
@@ -107,15 +107,15 @@ private struct BatteryGlyph: View {
             }
             // Plugging in fills from empty; other states start where they are.
             shownLevel = style == .charging ? 0 : level
-            withAnimation(.spring(response: 0.9, dampingFraction: 0.85).delay(0.15)) {
+            withAnimation(Motion.spring(response: 0.9, dampingFraction: 0.85).delay(0.15)) {
                 shownLevel = level
             }
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.55).delay(0.45)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.55).delay(0.45)) {
                 boltVisible = true
             }
         }
         .onChange(of: level) { _, new in
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { shownLevel = new }
+            withAnimation(Motion.spring(response: 0.5, dampingFraction: 0.9)) { shownLevel = new }
         }
     }
 }

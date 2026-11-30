@@ -2,6 +2,7 @@ import Foundation
 import LiovaCore
 import LiovaPluginKit
 import LiovaProviders
+import LiovaUI
 import Observation
 import SwiftUI
 
@@ -126,15 +127,15 @@ public struct CaptureStatusView: View {
             if feature.state.isCameraOn {
                 indicator(symbol: "video.fill", color: .green)
                     .help("A camera is in use")
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(.scale(scale: Motion.scale(0)).combined(with: .opacity))
             }
             if feature.state.isMicrophoneOn {
                 indicator(symbol: "mic.fill", color: .orange)
                     .help("A microphone is in use")
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(.scale(scale: Motion.scale(0)).combined(with: .opacity))
             }
         }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: feature.state)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.8), value: feature.state)
     }
 
     @ViewBuilder private func indicator(symbol: String, color: Color) -> some View {

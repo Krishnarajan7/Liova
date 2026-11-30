@@ -35,7 +35,7 @@ struct ExpandedView: View {
         .padding(.bottom, Self.bottomPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.openNotchPage, OpenNotchPageAction { [model] id in
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+            withAnimation(Motion.spring(response: 0.32, dampingFraction: 0.9)) {
                 model.selectedPage = id
             }
         })
@@ -65,7 +65,7 @@ struct ExpandedView: View {
                 }
                 if let brief {
                     BriefChip(activity: brief)
-                        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .trailing)))
+                        .transition(.opacity.combined(with: .scale(scale: Motion.scale(0.85), anchor: .trailing)))
                 } else if let status = chrome.trailingStatus {
                     // First claim on the space: otherwise the spacer shares it and a status
                     // that adapts to its width (ViewThatFits) is offered too little.
@@ -80,7 +80,7 @@ struct ExpandedView: View {
             .frame(minWidth: 0, maxWidth: .infinity)
         }
         .frame(height: max(notch.height - 6, 0))
-        .animation(.spring(response: 0.3, dampingFraction: 0.9), value: brief?.id)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.9), value: brief?.id)
     }
 
     /// The selected page at its natural height, which the notch fits around: the camera
@@ -107,7 +107,7 @@ struct ExpandedView: View {
             }
         })
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .animation(.spring(response: 0.32, dampingFraction: 0.9), value: selected)
+        .animation(Motion.spring(response: 0.32, dampingFraction: 0.9), value: selected)
     }
 
     private static let pageTransition = AnyTransition.asymmetric(
@@ -144,7 +144,7 @@ private struct HomePage: View {
                     VStack(spacing: 2) {
                         ForEach(queued) { activity in
                             ActivityRow(activity: activity) {
-                                withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+                                withAnimation(Motion.spring(response: 0.32, dampingFraction: 0.9)) {
                                     engine.bringToFront(activity.id)
                                 }
                             }
@@ -187,7 +187,7 @@ private struct PageBar: View {
             ForEach(ids, id: \.self) { id in
                 let isSelected = model.selectedPage == id
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+                    withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.82)) {
                         model.selectedPage = id
                     }
                 } label: {

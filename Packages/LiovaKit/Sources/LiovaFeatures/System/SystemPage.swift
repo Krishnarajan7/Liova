@@ -20,6 +20,7 @@ public struct SystemPage: View {
         let showsGPU = history.last?.gpu != nil || history.isEmpty
         VStack(spacing: 9) {
             metrics(history: history, showsGPU: showsGPU)
+                .modifier(MetricsCard())
             AppList(feature: feature)
         }
         .padding(.top, 2)
@@ -88,6 +89,21 @@ enum LoadLevel {
         case .calm: Color(red: 0.19, green: 0.78, blue: 0.35)
         case .busy: Color(red: 1, green: 0.62, blue: 0.04)
         case .maxed: Color(red: 1, green: 0.27, blue: 0.23)
+        }
+    }
+}
+
+/// The graphs sit on a glass card on macOS 26. Before it they sit straight on the notch, as
+/// a card of flat grey there adds a box without adding anything to look at.
+private struct MetricsCard: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous)) { EmptyView() }
+        } else {
+            content
         }
     }
 }
