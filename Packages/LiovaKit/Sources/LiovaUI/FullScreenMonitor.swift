@@ -4,7 +4,8 @@ import LiovaCore
 
 /// Knows which displays are covered by a full-screen window (a movie, a game, a slideshow).
 ///
-/// Event-driven: it re-checks when the Space or the active app changes, when screens change,
+/// Event-driven: it re-checks when the Space or the active app changes, when screens change
+/// or wake,
 /// and when the pointer reaches the top of a screen (rate-limited), which covers apps that
 /// go full screen without switching Spaces (e.g. VLC's non-native mode). Never polls.
 ///
@@ -33,6 +34,14 @@ public final class FullScreenMonitor {
         isRunning = true
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            observers.append((
+                workspace,
+                workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.checkSoon() }
+                }
+            ))
+        }
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
             observers.append((
                 workspace,
                 workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -119,13 +128,19 @@ public final class FullScreenMonitor {
     }
 
     /// Displays where another app's ordinary window exactly covers the whole screen, menu bar
-    /// area included. Pure, so it's unit-tested.
+    /// area included, and is in front: nothing of another app's sits on top of it. A covering
+    /// window left behind other windows (VLC keeps an empty screen-sized one around) isn't a
+    /// movie anyone is watching. `windows` is in the window server's front-to-back order.
+    /// Pure, so it's unit-tested.
     nonisolated static func coveredDisplays(
         windows: [[String: Any]],
         displays: [(id: CGDirectDisplayID, bounds: CGRect)],
         ownPID: pid_t
     ) -> Set<CGDirectDisplayID> {
         var covered: Set<CGDirectDisplayID> = []
+        var decided: Set<CGDirectDisplayID> = []
+        // Per display, the apps with a real window in front of anything seen so far.
+        var inFront: [CGDirectDisplayID: Set<pid_t>] = [:]
         for window in windows {
             guard let pid = (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value, pid != ownPID,
                   let layer = (window[kCGWindowLayer as String] as? NSNumber)?.intValue,
@@ -134,11 +149,24 @@ public final class FullScreenMonitor {
                   let boundsDictionary = window[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: boundsDictionary)
             else { continue }
-            for display in displays where Self.matches(bounds, display.bounds) {
-                covered.insert(display.id)
+            for display in displays where !decided.contains(display.id) {
+                if Self.matches(bounds, display.bounds) {
+                    // The front-most covering window decides; any behind it are hidden anyway.
+                    decided.insert(display.id)
+                    if inFront[display.id, default: []].subtracting([pid]).isEmpty {
+                        covered.insert(display.id)
+                    }
+                } else if layer == 0, Self.isSubstantial(bounds.intersection(display.bounds)) {
+                    inFront[display.id, default: []].insert(pid)
+                }
             }
         }
         return covered
+    }
+
+    /// Big enough to be a window someone is using, not a sliver or a 1-point helper window.
+    nonisolated static func isSubstantial(_ rect: CGRect) -> Bool {
+        !rect.isNull && rect.width >= 100 && rect.height >= 100
     }
 
     nonisolated static func matches(_ window: CGRect, _ display: CGRect) -> Bool {

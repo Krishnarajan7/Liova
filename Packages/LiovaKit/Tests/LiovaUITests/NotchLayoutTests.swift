@@ -215,6 +215,42 @@ struct FullScreenMonitorTests {
         #expect(covered.isEmpty)
     }
 
+    @Test func aCoveringWindowBehindOtherAppsDoesNotCount() {
+        // VLC leaves an empty screen-sized window behind everything else.
+        let covered = FullScreenMonitor.coveredDisplays(
+            windows: [
+                window(pid: 7, bounds: CGRect(x: 0, y: 39, width: 1710, height: 1073)), // Chrome, maximized
+                window(pid: 42, bounds: display.bounds), // VLC, at the back
+            ],
+            displays: [display, external], ownPID: 1
+        )
+        #expect(covered.isEmpty)
+    }
+
+    @Test func theCoveringAppsOwnWindowsAndSmallHelpersInFrontDontHideIt() {
+        let covered = FullScreenMonitor.coveredDisplays(
+            windows: [
+                window(pid: 42, bounds: CGRect(x: 600, y: 900, width: 500, height: 80)), // its own controls
+                window(pid: 9, bounds: CGRect(x: 0, y: 0, width: 1, height: 1)), // a 1-point helper
+                window(pid: 9, layer: 3, bounds: CGRect(x: 100, y: 100, width: 400, height: 300)), // floating
+                window(pid: 42, bounds: display.bounds),
+            ],
+            displays: [display, external], ownPID: 1
+        )
+        #expect(covered == [1])
+    }
+
+    @Test func aWindowInFrontOnAnotherDisplayDoesNotMatter() {
+        let covered = FullScreenMonitor.coveredDisplays(
+            windows: [
+                window(pid: 7, bounds: CGRect(x: 1800, y: 100, width: 800, height: 600)),
+                window(pid: 42, bounds: display.bounds),
+            ],
+            displays: [display, external], ownPID: 1
+        )
+        #expect(covered == [1])
+    }
+
     @Test func externalDisplayCanBeCoveredAlone() {
         let covered = FullScreenMonitor.coveredDisplays(
             windows: [window(bounds: external.bounds)], displays: [display, external], ownPID: 1

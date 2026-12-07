@@ -10,6 +10,13 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The notch no longer vanishes while VLC is open.** VLC keeps an empty, screen-sized window
+  behind your other windows, and "Hide in full screen" took it for a movie. A full-screen
+  window now only hides the notch when it is actually in front. The check also runs again
+  when the Mac wakes from sleep.
+
 ## [1.7.0] - 2026-11-30
 
 ### Added
