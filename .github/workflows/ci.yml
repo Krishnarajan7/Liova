@@ -10,8 +10,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint
+  # Lint runs in the same job as the tests: GitHub's macOS runners are often short, and every
+  # extra macOS job is one more that can wait in the queue until GitHub gives up on it.
+  test:
+    name: Lint and unit tests
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
@@ -21,12 +23,6 @@ jobs:
         run: make lint
       - name: SwiftFormat
         run: make format-check
-
-  test:
-    name: Unit tests
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
       - name: Swift version
         run: swift --version
       - name: Test LiovaKit
