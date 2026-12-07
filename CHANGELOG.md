@@ -10,6 +10,8 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-07
+
 ### Fixed
 
 - **The notch no longer vanishes while VLC is open.** VLC keeps an empty, screen-sized window
