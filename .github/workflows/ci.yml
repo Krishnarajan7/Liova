@@ -9,15 +9,20 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Xcode 26 (the macOS 26 SDK, for Liquid Glass) on the macOS 15 image, which defaults to an
+# older Xcode. The newest Xcode 26 that image carries.
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
-  # The macOS jobs run one after another, never side by side. GitHub has few macOS (Apple
-  # silicon) runners: when a push asked for three or four at once, only about two were ever
-  # placed, and the rest waited 15 minutes and failed with "The job was not acquired by Runner
-  # of type hosted even after multiple attempts". A lone macOS job was placed every time.
-  # Order: lint, tests and build -> launch on the oldest macOS -> performance.
+  # Why macOS 15 runners, one job at a time: GitHub's macos-26 pool is too small. Jobs there
+  # waited 15 minutes and failed with "The job was not acquired by Runner of type hosted even
+  # after multiple attempts", in December 2026 even a lone job. macos-15 jobs were always
+  # placed. The jobs still run one after another, so a push never asks for several at once.
+  # Order: lint, tests and build -> launch -> performance.
   build:
     name: Lint, test and build
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
       - name: Install tools
@@ -26,8 +31,8 @@ jobs:
         run: make lint
       - name: SwiftFormat
         run: make format-check
-      - name: Swift version
-        run: swift --version
+      - name: Xcode and Swift versions
+        run: xcodebuild -version && swift --version
       - name: Test LiovaKit
         run: make test
       - name: CMake version (preinstalled on GitHub macOS runners)
@@ -70,10 +75,9 @@ jobs:
           retention-days: 3
 
   launch:
-    # Liova supports macOS 14 and later but is built and unit-tested on the newest macOS only
-    # (it needs the newest Xcode). This starts that same build on the older versions, where a
-    # start-up crash would otherwise go unseen until someone installs it.
-    # GitHub no longer offers a macOS 14 runner, so 15 is the oldest this can reach.
+    # Liova supports macOS 14 and later. The build job compiles and tests but never starts the
+    # app: this starts that same build, where a start-up crash would otherwise go unseen until
+    # someone installs it. GitHub no longer offers a macOS 14 runner, so 15 is the oldest.
     name: Launches on ${{ matrix.os }}
     needs: build
     strategy:
@@ -96,7 +100,7 @@ jobs:
     name: Performance budget
     # After the launch check, so it never asks for a macOS runner at the same time as another job.
     needs: launch
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
       - name: Install XcodeGen
