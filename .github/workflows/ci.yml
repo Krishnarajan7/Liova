@@ -15,11 +15,11 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
 
 jobs:
-  # Why macOS 15 runners, one job at a time: GitHub's macos-26 pool is too small. Jobs there
-  # waited 15 minutes and failed with "The job was not acquired by Runner of type hosted even
-  # after multiple attempts", in December 2026 even a lone job. macos-15 jobs were always
-  # placed. The jobs still run one after another, so a push never asks for several at once.
-  # Order: lint, tests and build -> launch -> performance.
+  # GitHub's macOS (Apple silicon) runners are often short: a job it can't place within 15
+  # minutes fails with "The job was not acquired by Runner of type hosted even after multiple
+  # attempts". So the jobs run one after another (a push never asks for several macOS runners
+  # at once), on macos-15, whose pool was the less crowded, and retry-dropped.yml re-runs a
+  # job that was dropped. Order: lint, tests and build -> launch -> performance.
   build:
     name: Lint, test and build
     runs-on: macos-15
