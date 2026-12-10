@@ -10,6 +10,8 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-10
+
 ### Added
 
 - **Color picker.** Pick any color on screen from the new Colors page in the open notch, or
