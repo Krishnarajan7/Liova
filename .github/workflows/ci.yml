@@ -10,15 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Lint runs in the same job as the tests: GitHub's macOS runners are often short, and every
-  # extra macOS job is one more that can wait in the queue until GitHub gives up on it.
-  test:
-    name: Lint and unit tests
+  # The macOS jobs run one after another, never side by side. GitHub has few macOS (Apple
+  # silicon) runners: when a push asked for three or four at once, only about two were ever
+  # placed, and the rest waited 15 minutes and failed with "The job was not acquired by Runner
+  # of type hosted even after multiple attempts". A lone macOS job was placed every time.
+  # Order: lint, tests and build -> launch on the oldest macOS -> performance.
+  build:
+    name: Lint, test and build
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
       - name: Install tools
-        run: brew install swiftlint swiftformat
+        run: brew install swiftlint swiftformat xcodegen
       - name: SwiftLint
         run: make lint
       - name: SwiftFormat
@@ -27,14 +30,6 @@ jobs:
         run: swift --version
       - name: Test LiovaKit
         run: make test
-
-  build:
-    name: Build app
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - name: Install XcodeGen
-        run: brew install xcodegen
       - name: CMake version (preinstalled on GitHub macOS runners)
         run: cmake --version
       - name: Build (ad-hoc signed)
@@ -99,6 +94,8 @@ jobs:
 
   performance:
     name: Performance budget
+    # After the launch check, so it never asks for a macOS runner at the same time as another job.
+    needs: launch
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
