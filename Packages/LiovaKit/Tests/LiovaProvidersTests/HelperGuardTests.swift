@@ -44,7 +44,7 @@ struct HelperGuardTests {
         kill(pid, 0) == 0
     }
 
-    private func waitForExit(_ process: Process, timeout: TimeInterval = 15) -> Bool {
+    private func waitForExit(_ process: Process, timeout: TimeInterval = 30) -> Bool {
         let deadline = Date() + timeout
         while process.isRunning, Date() < deadline {
             usleep(10000)
@@ -66,14 +66,15 @@ struct HelperGuardTests {
     @Test func terminatingTheGuardStopsTheHelper() throws {
         let running = try start(helper: sleeper)
         running.process.terminate()
-        #expect(waitForExit(running.process))
+        // `terminationStatus` raises if the process still runs, which aborts every test: require.
+        try #require(waitForExit(running.process))
         #expect(!isAlive(running.helperPID))
         #expect(running.process.terminationStatus == 128 + SIGTERM)
     }
 
     @Test func helperExitStatusPassesThrough() throws {
         let running = try start(helper: #"$| = 1; print "$$\n"; exit 3;"#)
-        #expect(waitForExit(running.process))
+        try #require(waitForExit(running.process))
         #expect(running.process.terminationStatus == 3)
     }
 

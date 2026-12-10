@@ -113,6 +113,12 @@ public final class WeatherFeature {
         refresh()
     }
 
+    /// Until the fetch in flight, if any, has finished. For tests: they wait for the work,
+    /// not a fixed time that a slow machine can overrun.
+    func finishWork() async {
+        await fetchTask?.value
+    }
+
     /// Fetches now.
     public func refresh() {
         guard isRunning else { return }

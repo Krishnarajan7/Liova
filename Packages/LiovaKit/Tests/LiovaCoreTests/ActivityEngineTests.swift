@@ -149,7 +149,7 @@ struct ActivityEngineTests {
         let engine = ActivityEngine()
         try engine.start(activity("flash", expiresAt: Date() + 0.05))
         #expect(engine.current != nil)
-        for _ in 0 ..< 50 where engine.current != nil {
+        for _ in 0 ..< 1000 where engine.current != nil {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(engine.current == nil)
@@ -166,7 +166,7 @@ struct ActivityEngineTests {
         try await Task.sleep(for: .milliseconds(120))
         #expect(engine.current?.id == "hud")
         clock.advance(1)
-        for _ in 0 ..< 50 where engine.current != nil {
+        for _ in 0 ..< 1000 where engine.current != nil {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(engine.current == nil)

@@ -132,7 +132,7 @@ func blocking<T: Sendable>(_ body: @escaping @Sendable () throws -> T) async thr
 
 /// Polls `condition` every few milliseconds until it holds or `timeout` passes.
 func eventually(
-    timeout: Duration = .seconds(3),
+    timeout: Duration = .seconds(10),
     _ condition: @Sendable () -> Bool
 ) async -> Bool {
     let clock = ContinuousClock()

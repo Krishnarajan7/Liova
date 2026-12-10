@@ -79,6 +79,12 @@ public final class LyricsFeature {
 
     /// Wait this long after a track change before asking.
     static let lookupDelay: Duration = .milliseconds(700)
+
+    /// Until the lookup in flight (its debounce included), if any, has finished. For tests.
+    func finishWork() async {
+        await fetchTask?.value
+    }
+
     /// Show a line this much before it's sung, so it's readable as the singer starts.
     static let lead: TimeInterval = 0.2
     static let songLength: ClosedRange<TimeInterval> = 30 ... 20 * 60

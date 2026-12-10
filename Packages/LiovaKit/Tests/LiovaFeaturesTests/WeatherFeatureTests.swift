@@ -133,6 +133,12 @@ struct WeatherFeatureTests {
     let engine = ActivityEngine()
     let settings: LiovaSettings
     let clock = Clock()
+    /// Every feature a test made, so `settle` can wait for their work.
+    private let made = Made()
+
+    private final class Made {
+        var features: [WeatherFeature] = []
+    }
 
     private let scratch = ScratchDefaults()
 
@@ -142,13 +148,19 @@ struct WeatherFeatureTests {
 
     private func feature(_ fetcher: FakeWeather, _ location: FakeLocation) -> WeatherFeature {
         let clock = clock
-        return WeatherFeature(engine: engine, settings: settings, fetcher: fetcher, location: { location }, now: {
-            clock.now
-        })
+        let weather = WeatherFeature(
+            engine: engine, settings: settings, fetcher: fetcher, location: { location }, now: { clock.now }
+        )
+        made.features.append(weather)
+        return weather
     }
 
+    /// Until every fetch the test started has finished, however slow the machine.
     private func settle() async throws {
-        try await Task.sleep(for: .milliseconds(80))
+        await Task.yield()
+        for weather in made.features {
+            await weather.finishWork()
+        }
     }
 
     /// Until the feature has asked for the forecast `count` times (up to 3 s).

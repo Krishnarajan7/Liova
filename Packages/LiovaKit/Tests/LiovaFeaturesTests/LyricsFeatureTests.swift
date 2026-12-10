@@ -64,11 +64,10 @@ struct LyricsFeatureTests {
         )
     }
 
-    /// Lets the lookup task (debounce included) finish.
-    /// Past the lookup delay, with room for a busy machine (the whole suite runs in
-    /// parallel, and CI runners are slow).
+    /// Until the lookup task (debounce included) has finished, however slow the machine.
     private func settle() async throws {
-        try await Task.sleep(for: LyricsFeature.lookupDelay + .milliseconds(800))
+        await Task.yield()
+        await feature.finishWork()
     }
 
     @Test func offByDefaultAndNeverAsks() async throws {
@@ -140,8 +139,7 @@ struct LyricsFeatureTests {
         feature.viewerAppeared()
         #expect(feature.lineIndex == 0)
         clock.now = start + 0.2
-        try await Task.sleep(for: .milliseconds(400))
-        #expect(feature.lineIndex == 1)
+        #expect(await eventually { feature.lineIndex == 1 })
         feature.viewerLeft()
     }
 
@@ -294,8 +292,7 @@ struct LyricsFeatureTests {
         feature.viewerAppeared()
         #expect(feature.showsCompactLine)
         clock.now = start + 0.25
-        try await Task.sleep(for: .milliseconds(450))
-        #expect(!feature.showsCompactLine)
+        #expect(await eventually { !feature.showsCompactLine })
         feature.viewerLeft()
     }
 }
