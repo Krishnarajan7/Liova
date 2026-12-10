@@ -42,7 +42,7 @@ extension AppCoordinator {
         chrome.openSettings = { [weak self] in self?.showSettings() }
     }
 
-    /// System, Clipboard, Sound and Record.
+    /// System, Clipboard, Colors, Sound and Record.
     private func addToolPages() {
         let systemMonitor = systemMonitor
         chrome.addPage(NotchChrome.Page(id: "system", symbol: "gauge.with.dots.needle.67percent", title: "System") {
@@ -53,6 +53,12 @@ extension AppCoordinator {
             id: ClipboardFeature.pageID, symbol: "doc.on.clipboard.fill", title: "Clipboard",
             isAvailable: { clipboard.isEnabled },
             content: { AnyView(ClipboardPage(feature: clipboard)) }
+        ))
+        let colors = colors
+        chrome.addPage(NotchChrome.Page(
+            id: ColorPickerFeature.pageID, symbol: "eyedropper", title: "Colors",
+            isAvailable: { colors.isEnabled },
+            content: { AnyView(ColorPickerPage(feature: colors)) }
         ))
         let sound = sound
         chrome.addPage(NotchChrome.Page(

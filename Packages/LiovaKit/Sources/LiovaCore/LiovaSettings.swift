@@ -116,6 +116,16 @@ public final class LiovaSettings {
         didSet { store(clipboardHistoryEnabled, .clipboardHistoryEnabled) }
     }
 
+    /// A color picker in the open notch, with the colors picked lately.
+    public var colorPickerEnabled: Bool {
+        didSet { store(colorPickerEnabled, .colorPickerEnabled) }
+    }
+
+    /// How a picked color is copied.
+    public var colorFormat: ColorFormat {
+        didSet { store(colorFormat.rawValue, .colorFormat) }
+    }
+
     /// A page in the open notch to choose where sound goes and which microphone is used.
     public var soundPageEnabled: Bool {
         didSet { store(soundPageEnabled, .soundPageEnabled) }
@@ -260,6 +270,8 @@ public final class LiovaSettings {
         callControlsEnabled = defaults.object(forKey: Key.callControlsEnabled.rawValue) as? Bool ?? true
         clipboardHistoryEnabled = defaults.object(forKey: Key.clipboardHistoryEnabled.rawValue) as? Bool ?? true
         soundPageEnabled = defaults.object(forKey: Key.soundPageEnabled.rawValue) as? Bool ?? true
+        colorPickerEnabled = defaults.object(forKey: Key.colorPickerEnabled.rawValue) as? Bool ?? true
+        colorFormat = defaults.string(forKey: Key.colorFormat.rawValue).flatMap(ColorFormat.init(rawValue:)) ?? .hex
         worldClockCities = defaults.stringArray(forKey: Key.worldClockCities.rawValue)
             ?? Self.defaultWorldClockCities
         hotkeysEnabled = defaults.object(forKey: Key.hotkeysEnabled.rawValue) as? Bool ?? true
@@ -314,6 +326,8 @@ public final class LiovaSettings {
         case callControlsEnabled
         case clipboardHistoryEnabled
         case soundPageEnabled
+        case colorPickerEnabled
+        case colorFormat
         case worldClockCities
         case hotkeysEnabled
         case customShortcuts

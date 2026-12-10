@@ -218,6 +218,20 @@ private struct ActivitySettings: View {
                         + "Passwords and anything copied in a password manager are never kept."
                 )
             }
+            Section {
+                Toggle("Color picker", isOn: $settings.colorPickerEnabled)
+                Picker("Copy colors as", selection: $settings.colorFormat) {
+                    ForEach(ColorFormat.allCases, id: \.self) { format in
+                        Text(format.title).tag(format)
+                    }
+                }
+                .disabled(!settings.colorPickerEnabled)
+            } footer: {
+                Text(
+                    "Pick any color on screen from the notch's Colors page or with its shortcut, and it's "
+                        + "copied, ready to paste. Uses macOS's own magnifier: Liova never sees your screen."
+                )
+            }
             if PreviewFeature.recording.isEnabled() {
                 RecordingSection(settings: settings, recording: recording)
             }

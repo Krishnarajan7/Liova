@@ -56,6 +56,7 @@ public struct Shortcut: Equatable, Hashable, Codable, Sendable {
 public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
     case toggleNotch
     case clipboard
+    case pickColor
     case toggleRecording
     case pauseRecording
 
@@ -63,6 +64,7 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
         switch self {
         case .toggleNotch: "Open or close the notch"
         case .clipboard: "Clipboard history"
+        case .pickColor: "Pick a color"
         case .toggleRecording: "Start or stop recording"
         case .pauseRecording: "Pause or resume recording"
         }
@@ -73,6 +75,7 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
         switch self {
         case .toggleNotch: Shortcut(keyCode: 45, modifiers: [.control, .option], key: "N")
         case .clipboard: Shortcut(keyCode: 9, modifiers: [.control, .option], key: "V")
+        case .pickColor: Shortcut(keyCode: 8, modifiers: [.control, .option], key: "C")
         case .toggleRecording: Shortcut(keyCode: 15, modifiers: [.control, .option], key: "R")
         case .pauseRecording: Shortcut(keyCode: 35, modifiers: [.control, .option], key: "P")
         }

@@ -37,6 +37,27 @@ public enum MusicBarsMode: String, CaseIterable, Codable, Sendable {
     }
 }
 
+/// How a picked color is written when it's copied.
+public enum ColorFormat: String, CaseIterable, Codable, Sendable {
+    /// `#1E90FF`
+    case hex
+    /// `rgb(30, 144, 255)`
+    case rgb
+    /// `hsl(210, 100%, 56%)`
+    case hsl
+    /// `Color(red: 0.118, green: 0.565, blue: 1)`
+    case swiftUI
+
+    public var title: String {
+        switch self {
+        case .hex: "HEX"
+        case .rgb: "RGB"
+        case .hsl: "HSL"
+        case .swiftUI: "SwiftUI"
+        }
+    }
+}
+
 /// A place to show weather for, picked by name.
 public struct WeatherPlace: Codable, Equatable, Sendable, Identifiable {
     /// What the user sees: "Chennai, Tamil Nadu, India".

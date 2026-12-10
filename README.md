@@ -41,7 +41,7 @@ Music and lyrics, charging, AirPods, downloads and your coding agents, right whe
 </tr>
 </table>
 
-And a **File Shelf** with AirDrop, **volume and brightness HUDs**, a **Sound** page to switch speakers and microphone, **timers** with a **world clock**, your **next meeting** with a Join button, **weather** with a rain heads-up, **camera and mic alerts**, live **system stats**, and a notch on **every display**, notched or not.
+And a **File Shelf** with AirDrop, **volume and brightness HUDs**, a **Sound** page to switch speakers and microphone, a **color picker** that copies any color on screen, **timers** with a **world clock**, your **next meeting** with a Join button, **weather** with a rain heads-up, **camera and mic alerts**, live **system stats**, and a notch on **every display**, notched or not.
 
 Anything can light up the notch, from any script:
 

@@ -232,7 +232,7 @@ struct FeatureSnapshotExport {
         _ = await request.value
     }
 
-    private func render(_ name: String, _ presentation: NotchPresentation, page: String? = nil) throws {
+    func render(_ name: String, _ presentation: NotchPresentation, page: String? = nil) throws {
         let model = NotchModel(geometry: geometry, showsIdleVirtualNotch: true)
         model.presentation = presentation
         if let page {

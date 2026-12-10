@@ -273,6 +273,14 @@ export const Clipboard = (p: IconProps) => (
   </Icon>
 );
 
+export const Eyedropper = (p: IconProps) => (
+  <Icon {...p}>
+    <path fillOpacity="0.35" d="m11.4 8.4 4.2 4.2-7.9 7.9a2 2 0 0 1-1.1.55L3.9 21.4l.35-2.7a2 2 0 0 1 .55-1.1Z" />
+    <path d="M16.6 2.6a2.7 2.7 0 0 1 3.8 0l1 1a2.7 2.7 0 0 1 0 3.8L18.9 9.9l-4.8-4.8Z" />
+    <path d="M11.9 5.1a1.1 1.1 0 0 1 1.55 0l5.45 5.45a1.1 1.1 0 0 1-1.55 1.55L11.9 6.65a1.1 1.1 0 0 1 0-1.55Z" />
+  </Icon>
+);
+
 export const Keys = (p: IconProps) => (
   <Icon {...p}>
     <path fillOpacity="0.35" d="M4 6h16a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z" />

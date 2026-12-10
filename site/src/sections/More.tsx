@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { Calendar, Clipboard, Flame, Headphones, Keys, Phone, Rain, Speaker, Tray } from "../components/Icons";
+import { Calendar, Clipboard, Eyedropper, Flame, Headphones, Keys, Phone, Rain, Speaker, Tray } from "../components/Icons";
 import { Note, Reveal, SectionHeader } from "../components/ui";
 
 const items: { icon: ReactNode; title: [string, string]; note: string }[] = [
@@ -8,11 +8,12 @@ const items: { icon: ReactNode; title: [string, string]; note: string }[] = [
   { icon: <Speaker size={44} />, title: ["Volume and", "brightness HUDs"], note: "A pill at the screen's edge, a line of light, or in the notch." },
   { icon: <Headphones size={44} />, title: ["Speakers", "or AirPods"], note: "Choose where sound goes, and which mic, from the notch." },
   { icon: <Clipboard size={44} />, title: ["Clipboard", "history"], note: "Your last 30 copies, a click away. Never passwords." },
+  { icon: <Eyedropper size={44} />, title: ["Any color", "on screen"], note: "Pick it, and it's copied as HEX, RGB, HSL or SwiftUI." },
   { icon: <Calendar size={44} />, title: ["Your next", "meeting"], note: "Ten minutes early, with a Join button." },
   { icon: <Rain size={44} />, title: ["Rain,", "before it starts"], note: "Opt-in weather. Watch it fall in the notch." },
   { icon: <Phone size={44} />, title: ["Calls,", "from the notch"], note: "Mute or hang up WhatsApp, Zoom or Meet in one click." },
   { icon: <Flame size={44} />, title: ["What's heating", "your Mac"], note: "Names the app eating CPU or memory, and quits it." },
-  { icon: <Keys size={44} />, title: ["Shortcuts", "from anywhere"], note: "⌃⌥N opens the notch, ⌃⌥V your clipboard." },
+  { icon: <Keys size={44} />, title: ["Shortcuts", "from anywhere"], note: "⌃⌥N opens the notch, ⌃⌥V your clipboard, ⌃⌥C picks a color." },
 ];
 
 /** What can be changed in Settings. The first option in each row is how Liova arrives. */

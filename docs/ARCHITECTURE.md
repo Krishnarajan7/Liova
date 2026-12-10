@@ -118,6 +118,10 @@ The open notch has a header row beside the camera: page icons on the left (Home 
 
 The Sound page (`SoundFeature`, `CoreAudioDevices`) lists the outputs and inputs macOS lets you choose, marks the one in use, and makes another the default on a click. Three Core Audio property listeners (devices, default output, default input) run only while a Sound page is on screen; devices are identified by their Core Audio UID, and only names and connection types are read.
 
+### Color picker
+
+The Colors page and the ⌃⌥C shortcut (`ColorPickerFeature`, `SystemColorSampler`) show macOS's own magnifier (`NSColorSampler`), which hands back only the color clicked, so no Screen Recording permission is needed and Liova never reads the screen. The color is converted to sRGB, copied in the chosen format (`ColorText`: HEX, RGB, HSL or SwiftUI), and shown for 2.5 s as a closed-notch moment with the code in the strip under the camera. The last 16 colors are kept in `~/Library/Application Support/Liova/colors.json`.
+
 ### File Shelf
 
 Dragging files anywhere is recognized without reading them: at mouse-down the drag pasteboard's change count is noted, and the first drag event after a drag session begins checks only the advertised types for file URLs, once per drag (`FileDragDetector`). When the files come near a notch, it opens on the Shelf page (`NotchChrome.dropPageID`) with two drop zones, Keep on Shelf and AirDrop. The Shelf stores **bookmarks, not copies**, in `~/Library/Application Support/Liova/shelf.json`, so files stay where they are and are followed if moved. Tiles drag back out to any app (`NSItemProvider(contentsOf:)`), and AirDrop uses `NSSharingService(named: .sendViaAirDrop)`.

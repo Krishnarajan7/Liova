@@ -35,7 +35,7 @@ A gate is passed only when everything in its row is true.
 | **Media** | Now Playing for any player, artwork, controls, scrubber | Visualizer, synced lyrics (lrclib), AirPlay and output picker | Per-app volume |
 | **Live activities** | Charging and battery, timers | Downloads, Focus, AirPods connect and battery, Caps Lock, camera/mic in use, calendar "next up" | iPhone Live Activities, if Apple opens an API |
 | **HUDs** | Volume and brightness | Keyboard backlight, 3 HUD styles, safe auto-restore | Per-display brightness for external monitors |
-| **Productivity** | File shelf with AirDrop | Calendar and reminders, clipboard history, quick notes | Webcam mirror, color picker, teleprompter |
+| **Productivity** | File shelf with AirDrop | Calendar and reminders, clipboard history, quick notes, color picker | Webcam mirror, teleprompter |
 | **Extensibility** | `liova` CLI and `liova://` URL scheme | Socket API stable, declarative widgets (tier 2), plugin gallery | ExtensionKit SDK (tier 3), Shortcuts / App Intents, Raycast extension |
 | **AI: Agent Island** | — | **Claude Code, Codex, Cursor and Gemini CLI status, with approve and deny from the notch; one-command hook setup** | More agents, usage meters |
 | **Lock screen** | — | — | Media and timer widgets |
@@ -85,6 +85,7 @@ Also done ahead of schedule:
 - [x] Release signing with `codesign` (`scripts/release/sign-app.sh`): hardened runtime, no `get-task-allow`, certificate pinned; one-time `scripts/release/create-release-cert.sh`
 - [x] Music bars move on battery too (20 fps) and heal themselves after sleep or a display change
 - [ ] Homebrew tap
+- [x] Color picker: a Colors page and ⌃⌥C, copied as HEX, RGB, HSL or SwiftUI, the last 16 kept; macOS's own magnifier, no permission
 - [x] Settings window (launch at login, display placement, hover, haptics, battery) and a demo activity in the menu
 - [x] Measured on a Release build: 0.0% CPU idle, 0.17% with music playing, under 25 MB memory
 

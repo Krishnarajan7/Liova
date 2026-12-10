@@ -30,6 +30,7 @@ final class AppCoordinator {
     @ObservationIgnored private lazy var calls = CallFeature(engine: engine, settings: settings)
     @ObservationIgnored lazy var clipboard = ClipboardFeature(settings: settings)
     @ObservationIgnored lazy var sound = SoundFeature(settings: settings)
+    @ObservationIgnored lazy var colors = ColorPickerFeature(engine: engine, settings: settings)
     @ObservationIgnored lazy var hotkeys = HotkeyFeature(settings: settings)
     @ObservationIgnored lazy var recording = RecordingFeature(engine: engine, settings: settings)
     @ObservationIgnored private lazy var unlock = UnlockFeature(engine: engine, settings: settings)
@@ -140,6 +141,7 @@ final class AppCoordinator {
         calls.syncWithSettings()
         clipboard.syncWithSettings()
         sound.syncWithSettings()
+        colors.syncWithSettings()
         recording.syncWithSettings()
         hotkeys.syncWithSettings()
         unlock.syncWithSettings()
@@ -213,6 +215,7 @@ final class AppCoordinator {
     private func configureHotkeys() {
         hotkeys.setAction(.toggleNotch) { [weak self] in self?.notchSystem.toggle(page: nil) }
         hotkeys.setAction(.clipboard) { [weak self] in self?.notchSystem.toggle(page: ClipboardFeature.pageID) }
+        hotkeys.setAction(.pickColor) { [weak self] in self?.colors.pick() }
         if PreviewFeature.recording.isEnabled() {
             hotkeys.setAction(.toggleRecording) { [weak self] in self?.recording.toggleRecording() }
             hotkeys.setAction(.pauseRecording) { [weak self] in self?.recording.togglePause() }
@@ -322,6 +325,7 @@ extension AppCoordinator {
             forSource: UpdatePolicy.source
         )
         renderers.register(DownloadsRenderer(feature: downloads), forSource: DownloadsPolicy.source)
+        renderers.register(ColorPickerRenderer(feature: colors), forSource: ColorPickerPolicy.source)
         hud.sideHUD = { [volumeBar, brightnessBar] in ($0.kind == .brightness ? brightnessBar : volumeBar).show($0) }
         renderers.register(AgentIslandRenderer(feature: agents), forSource: AgentIslandPolicy.source)
         renderers.register(HeadphonesRenderer(feature: headphones), forSource: HeadphonesPolicy.source)
