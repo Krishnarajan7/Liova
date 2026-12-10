@@ -66,7 +66,7 @@ private struct HeadphonesGlyph: View {
         Image(systemName: symbol)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.white)
-            .opacity(isLeaving ? 1 - 0.6 * slash : (arrived ? 1 : 0))
+            .opacity(isLeaving ? Double(1 - 0.6 * slash) : (arrived ? 1 : 0))
             .scaleEffect(Motion.scale(isLeaving ? 1 - 0.1 * slash : (arrived ? 1 : 0.5)))
             .offset(y: isLeaving || arrived ? 0 : -7)
             .overlay {
