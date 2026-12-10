@@ -18,7 +18,7 @@ released, its section becomes the GitHub release notes.
   from anywhere with ⌃⌥C. It's copied straight away as HEX, RGB, HSL or SwiftUI code (your
   choice), the notch shows the color and its code for a moment, and your last 16 colors wait
   on the page to copy again. It uses macOS's own magnifier, so Liova never sees your screen
-  and needs no permission. Turn it off in Settings → Features.
+  and needs no permission. Turn it off in Settings → Activities.
 
 ## [1.7.1] - 2026-12-07
 
