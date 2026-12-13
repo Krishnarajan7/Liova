@@ -10,6 +10,19 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-13
+
+### Fixed
+
+- **An alert about an app you've quit goes away straight away.** Before, it could stay for up
+  to a minute. While an alert is showing, Liova now checks every few seconds and removes it
+  once the app calms down.
+- **Quit on a Simulator alert also shuts down the simulated devices.** Quitting the Simulator
+  app leaves its devices running, and they're most of the heat.
+- **The memory alert is easier to trust.** Memory has to stay short for two minutes before
+  the notch says anything, and the alert goes once memory eases. The System page also switches
+  to listing apps by memory, so the app the alert names is at the top.
+
 ## [1.8.0] - 2026-12-10
 
 ### Added
