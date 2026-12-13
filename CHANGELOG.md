@@ -10,6 +10,21 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-13
+
+### Added
+
+- **More, for pages the bar has no room for.** The open notch's page bar now works out how
+  many icons fit beside the camera on your Mac, and the rest wait behind ⊞ More, which lists
+  every page by name. Nothing is ever pushed under the camera or past the status. Right-click
+  a page to keep it in the bar or move it to More.
+
+### Fixed
+
+- **An update Liova can't install by itself no longer ends in an error.** When your copy is
+  signed differently from the release (a copy you built yourself, say), Liova now opens the
+  checked installer for you to drag into Applications, as it already did for unsigned copies.
+
 ## [1.8.1] - 2026-12-13
 
 ### Fixed
