@@ -250,7 +250,7 @@ struct UpdateFeatureTests {
         #expect(engine.activity(UpdatePolicy.activityID) == nil)
     }
 
-    @Test func aRejectedSignatureStopsTheUpdate() async {
+    @Test func aDifferentSignatureIsNeverInstalledButTheInstallerIsOffered() async {
         let installer = FakeInstaller()
         installer.prepareResult = .failure(.signatureMismatch)
         let recorder = Recorder()
@@ -259,10 +259,26 @@ struct UpdateFeatureTests {
         await updates.finishWork()
         updates.install()
         await updates.finishWork()
+        // Nothing is swapped in or restarted: the checked installer is handed over instead.
         #expect(installer.steps == ["download 0.2.0", "prepare 0.2.0"])
         #expect(recorder.quits == 0)
-        #expect(updates.status == .failed(release("0.2.0"), message: UpdateInstaller.Failure.signatureMismatch.message))
+        #expect(recorder.opened == [URL(filePath: "/tmp/Liova-0.2.0.dmg")])
+        #expect(updates.status == .openedInstaller(release("0.2.0")))
         #expect(engine.activity(UpdatePolicy.activityID) == nil)
+    }
+
+    @Test func otherPreparingFailuresStopTheUpdate() async {
+        let installer = FakeInstaller()
+        installer.prepareResult = .failure(.wrongApp)
+        let recorder = Recorder()
+        let updates = feature(FakeReleases([release("0.2.0")]), installer, recorder: recorder)
+        updates.checkNow()
+        await updates.finishWork()
+        updates.install()
+        await updates.finishWork()
+        #expect(recorder.quits == 0)
+        #expect(recorder.opened.isEmpty)
+        #expect(updates.status == .failed(release("0.2.0"), message: UpdateInstaller.Failure.wrongApp.message))
         // Still on offer, so it can be tried again.
         #expect(updates.availableRelease?.version == AppVersion("0.2.0"))
     }

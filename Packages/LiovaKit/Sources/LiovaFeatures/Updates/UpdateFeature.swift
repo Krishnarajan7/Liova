@@ -197,6 +197,12 @@ public final class UpdateFeature {
         try? engine.start(UpdatePolicy.announcement(for: release, now: now()))
     }
 
+    private func openInstaller(_ downloaded: URL, _ release: ReleaseInfo) {
+        engine.end(UpdatePolicy.activityID)
+        openFile(downloaded)
+        status = .openedInstaller(release)
+    }
+
     private func runInstall(_ release: ReleaseInfo) async {
         do {
             let downloaded = try await installer.download(release) { [weak self] fraction in
@@ -208,14 +214,23 @@ public final class UpdateFeature {
             }
             guard !Task.isCancelled else { return }
             guard inPlaceSupport == .supported else {
-                engine.end(UpdatePolicy.activityID)
-                openFile(downloaded)
-                status = .openedInstaller(release)
+                openInstaller(downloaded, release)
                 return
             }
             status = .preparing(release)
             try? engine.start(UpdatePolicy.progressActivity(for: release, progress: nil))
-            let staged = try await installer.prepare(installer: downloaded, release: release, replacing: appURL)
+            let staged: URL
+            do {
+                staged = try await installer.prepare(installer: downloaded, release: release, replacing: appURL)
+            } catch .signatureMismatch {
+                // This copy is signed with another certificate (built on this Mac, say), so it
+                // can't vouch for the update. The download's checksum is fine: hand the
+                // installer over, as for an ad-hoc copy, instead of stopping at an error.
+                guard !Task.isCancelled else { return }
+                Log.feature.notice("Update signed differently from this copy; opening the installer")
+                openInstaller(downloaded, release)
+                return
+            }
             guard !Task.isCancelled else { return }
             try installer.installAfterQuit(staged: staged, replacing: appURL)
             status = .installing(release)
