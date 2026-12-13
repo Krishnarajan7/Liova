@@ -40,7 +40,7 @@ jobs:
           fi
 
       - name: Install tools
-        run: brew install xcodegen swiftlint swiftformat
+        run: brew install xcodegen
 
       - name: Run tests
         run: make test

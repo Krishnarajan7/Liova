@@ -26,7 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Install tools
-        run: brew install swiftlint swiftformat xcodegen
+        # SwiftFormat and SwiftLint at pinned versions: the image's own SwiftFormat changes
+        # with the image and flags files nobody touched.
+        run: |
+          brew install xcodegen
+          scripts/ci/install-lint-tools.sh
       - name: SwiftLint
         run: make lint
       - name: SwiftFormat
