@@ -132,9 +132,57 @@ struct ResourceAlertTests {
         minute([app("Chrome", cpu: 0.1, memory: 6 * gigabyte)], memory: 0.6)
         #expect(feature.alert == nil)
         minute([app("Chrome", cpu: 0.1, memory: 6 * gigabyte)], memory: 0.9)
+        #expect(feature.alert == nil, "one tight minute is a moment, not a problem")
+        minute([app("Chrome", cpu: 0.1, memory: 6 * gigabyte)], memory: 0.9)
         let alert = try #require(feature.alert)
         #expect(alert.title == "Chrome is filling your memory")
         #expect(alert.detail == "Using 6.0 GB of 16 GB")
+    }
+
+    @Test func theAlertGoesAsSoonAsTheAppIsQuit() {
+        let simulator = AppUsage(
+            id: "/Applications/Simulator.app", name: "Simulator", bundlePath: "/Applications/Simulator.app",
+            pids: [9], cpu: 0.97, memory: 0
+        )
+        for _ in 0 ..< 3 {
+            minute([simulator])
+        }
+        #expect(feature.alert?.app.name == "Simulator")
+        feature.appQuit(bundlePath: "/Applications/Mail.app")
+        #expect(feature.alert != nil, "another app quitting changes nothing")
+        feature.appQuit(bundlePath: "/Applications/Simulator.app")
+        #expect(feature.alert == nil)
+        #expect(engine.activity(ResourceAlertPolicy.alertID) == nil)
+        // What's left of it winding down starts a new streak, not the old one.
+        minute([simulator])
+        #expect(feature.alert == nil)
+    }
+
+    @Test func aCloserLookEndsTheAlertOnceTheAppCalmsDown() {
+        for _ in 0 ..< 3 {
+            minute([app("Spotify", cpu: 1.45)])
+        }
+        feature.check([app("Spotify", cpu: 0.9)], memoryUsed: 0.5, hot: false)
+        #expect(feature.alert != nil, "still busy")
+        feature.check([app("Spotify", cpu: 0.05)], memoryUsed: 0.5, hot: false)
+        #expect(feature.alert == nil)
+        feature.check([app("Spotify", cpu: 1.45)], memoryUsed: 0.5, hot: false)
+        #expect(feature.alert == nil, "a closer look never starts one")
+    }
+
+    @Test func aMemoryAlertGoesOnceMemoryEases() {
+        var shown: [ResourceAlert] = []
+        feature.onNewAlert = { shown.append($0) }
+        let chrome = app("Chrome", cpu: 0.1, memory: 6 * gigabyte)
+        minute([chrome], memory: 0.9)
+        minute([chrome], memory: 0.9)
+        #expect(feature.alert != nil)
+        #expect(shown.map(\.reason) == [.memory])
+        minute([chrome], memory: 0.8)
+        #expect(feature.alert != nil, "a small dip doesn't end it")
+        minute([chrome], memory: 0.7)
+        #expect(feature.alert == nil)
+        #expect(engine.activity(ResourceAlertPolicy.alertID) == nil)
     }
 
     @Test func quitAsksTheAppAndOffersForceQuitIfItHangsOn() async {

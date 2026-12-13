@@ -99,6 +99,12 @@ public enum ResourceAlertPolicy {
     /// big part of it.
     static let memoryPressure = 0.85
     static let memoryShare = 0.25
+    /// One tight reading is often a moment (a big download, a build): it has to last.
+    static let memoryMinutes = 2
+    /// Once memory eases below this, the alert goes, so it never outlives the problem.
+    static let easedMemory = 0.75
+    /// How often an alert that's up is checked for having calmed down.
+    static let watchInterval: Duration = .seconds(10)
     /// The same app isn't brought up again within this long.
     static let cooldown: TimeInterval = 3600
 
@@ -107,6 +113,8 @@ public enum ResourceAlertPolicy {
         var memoryUsed: Double
         var totalMemory: UInt64
         var onBattery = false
+        /// Readings in a row with memory at `memoryPressure` or more.
+        var tightMinutes = 0
 
         var cpuThreshold: Double {
             hot ? hotCPU : heavyCPU
@@ -158,7 +166,8 @@ public enum ResourceAlertPolicy {
             alert.crowd = parts
             return alert
         }
-        guard conditions.memoryUsed >= memoryPressure else { return nil }
+        guard conditions.memoryUsed >= memoryPressure, conditions.tightMinutes >= memoryMinutes
+        else { return nil }
         let biggest = apps.filter { conditions.holdsMuchMemory($0) && !skip($0.id) }.max { $0.memory < $1.memory }
         return biggest.map { make($0, .memory, conditions) }
     }
@@ -186,11 +195,27 @@ public enum ResourceAlertPolicy {
             updated.app = app
             updated.reason = .cpu(minutes: minutes)
         case .memory:
-            guard let app = apps.first(where: { $0.id == alert.app.id }), conditions.holdsMuchMemory(app)
+            guard conditions.memoryUsed >= easedMemory,
+                  let app = apps.first(where: { $0.id == alert.app.id }), conditions.holdsMuchMemory(app)
             else { return nil }
             updated.app = app
         }
         return updated
+    }
+
+    /// Whether a reading taken between the minutely ones shows the alert is over: the app is
+    /// gone, or it has dropped well below what's worth mentioning.
+    static func hasCalmed(_ alert: ResourceAlert, apps: [AppUsage], memoryUsed: Double, hot: Bool) -> Bool {
+        let app = apps.first { $0.id == alert.app.id }
+        switch alert.reason {
+        case .cpu:
+            guard let app else { return true }
+            return app.cpu < (hot ? hotCPU : heavyCPU) * keepShare
+        case .memory:
+            return app == nil || memoryUsed < easedMemory
+        case .together:
+            return apps.reduce(0) { $0 + $1.cpu } < (hot ? hotTogetherCPU : togetherCPU) * keepShare
+        }
     }
 
     /// The real parts of the load, busiest first: the three that explain most of it.

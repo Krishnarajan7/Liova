@@ -269,6 +269,7 @@ public enum AppTerminator {
     /// when nothing could be asked.
     @discardableResult
     public static func quit(_ app: AppUsage) -> Bool {
+        shutDownSimulators(app)
         let running = runningApps(for: app)
         if !running.isEmpty {
             return running.map { $0.terminate() }.contains(true)
@@ -279,9 +280,22 @@ public enum AppTerminator {
     /// Ends the app right away, as Force Quit does. Unsaved work is lost.
     @discardableResult
     public static func forceQuit(_ app: AppUsage) -> Bool {
+        shutDownSimulators(app)
         let running = runningApps(for: app)
         let forced = running.map { $0.forceTerminate() }.contains(true)
         return signal(app, SIGKILL) || forced
+    }
+
+    /// Quitting Simulator leaves its devices running, and they're most of the heat: they're
+    /// shut down too, as Device → Shut Down would.
+    private static func shutDownSimulators(_ app: AppUsage) {
+        guard app.id == AppUsageReader.simulatorPath else { return }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
+        process.arguments = ["simctl", "shutdown", "all"]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try? process.run()
     }
 
     private static func runningApps(for app: AppUsage) -> [NSRunningApplication] {

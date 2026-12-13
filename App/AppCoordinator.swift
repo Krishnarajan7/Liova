@@ -102,6 +102,9 @@ final class AppCoordinator {
         hud.syncWithSettings()
         downloads.syncWithSettings()
         capture.syncWithSettings()
+        resourceAlerts.onNewAlert = { [systemMonitor] alert in
+            systemMonitor.ranking = alert.reason == .memory ? .memory : .cpu
+        }
         resourceAlerts.syncWithSettings()
         calls.syncWithSettings()
         clipboard.syncWithSettings()

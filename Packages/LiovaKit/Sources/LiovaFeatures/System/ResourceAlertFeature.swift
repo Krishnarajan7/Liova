@@ -1,3 +1,4 @@
+import AppKit
 import Darwin
 import Foundation
 import LiovaCore
@@ -17,6 +18,9 @@ import Observation
 public final class ResourceAlertFeature {
     public private(set) var alert: ResourceAlert?
     public private(set) var quitState = QuitState.running
+    /// Called with each new alert (not its updates), so the System page can list the app it
+    /// names: a memory alert about Chrome is no use beside a list sorted by CPU without it.
+    @ObservationIgnored public var onNewAlert: ((ResourceAlert) -> Void)?
 
     @ObservationIgnored private let engine: ActivityEngine
     @ObservationIgnored private let settings: LiovaSettings
@@ -30,6 +34,11 @@ public final class ResourceAlertFeature {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var quitCheck: Task<Void, Never>?
     @ObservationIgnored private var streaks: [String: Int] = [:]
+    @ObservationIgnored private var tightMinutes = 0
+    /// While an alert is up, a closer look every few seconds, so it goes soon after the
+    /// app does instead of up to a minute later.
+    @ObservationIgnored private var watch: Task<Void, Never>?
+    @ObservationIgnored private var quitObserver: NSObjectProtocol?
     @ObservationIgnored private var lastAlerted: [String: Date] = [:]
     /// Apps the user said to leave alone, until Liova restarts.
     @ObservationIgnored private var ignored: Set<String> = []
@@ -63,6 +72,13 @@ public final class ResourceAlertFeature {
             return
         }
         guard task == nil else { return }
+        quitObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let path = app?.bundleURL?.standardizedFileURL.path
+            MainActor.assumeIsolated { self?.appQuit(bundlePath: path) }
+        }
         let reader = reader
         let onBattery = onBattery
         task = Task { [weak self] in
@@ -82,7 +98,12 @@ public final class ResourceAlertFeature {
     public func stop() {
         task?.cancel()
         task = nil
+        if let quitObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(quitObserver)
+        }
+        quitObserver = nil
         streaks = [:]
+        tightMinutes = 0
         endAlert()
     }
 
@@ -128,8 +149,10 @@ public final class ResourceAlertFeature {
 
     func receive(_ apps: [AppUsage], memoryUsed: Double, hot: Bool, onBattery: Bool = true) {
         streaks = ResourceAlertPolicy.streaks(streaks, apps: apps, hot: hot)
+        tightMinutes = memoryUsed >= ResourceAlertPolicy.memoryPressure ? tightMinutes + 1 : 0
         let conditions = ResourceAlertPolicy.Conditions(
-            hot: hot, memoryUsed: memoryUsed, totalMemory: totalMemory, onBattery: onBattery
+            hot: hot, memoryUsed: memoryUsed, totalMemory: totalMemory, onBattery: onBattery,
+            tightMinutes: tightMinutes
         )
 
         if let current = alert {
@@ -157,14 +180,55 @@ public final class ResourceAlertFeature {
         guard let next else { return }
         lastAlerted[next.key] = date
         show(next)
+        onNewAlert?(next)
+    }
+
+    /// The user quit an app: if it's the one the alert names, the alert goes now, and its
+    /// streak starts over, so what's left of it (a closing window) isn't blamed.
+    func appQuit(bundlePath: String?) {
+        guard let bundlePath, let current = alert, current.key != ResourceAlertPolicy.everything,
+              let alerted = current.app.bundlePath,
+              URL(fileURLWithPath: alerted).standardizedFileURL.path == bundlePath
+        else { return }
+        streaks[current.key] = nil
+        endAlert()
+    }
+
+    /// A reading between the minutely ones, while an alert is up. It only ends an alert,
+    /// never starts or extends one: streaks still count whole minutes.
+    func check(_ apps: [AppUsage], memoryUsed: Double, hot: Bool) {
+        guard let current = alert, quitState == .running else { return }
+        if ResourceAlertPolicy.hasCalmed(current, apps: apps, memoryUsed: memoryUsed, hot: hot) {
+            streaks[current.key] = nil
+            endAlert()
+        }
     }
 
     private func show(_ new: ResourceAlert) {
         alert = new
         try? engine.start(ResourceAlertPolicy.activity(for: new))
+        // Only beside the live readings (`task`), never for readings handed in by tests.
+        guard watch == nil, task != nil else { return }
+        let isHot = isHot
+        watch = Task { [weak self] in
+            // Its own reader: the minutely one measures CPU between its own readings.
+            let reader = AppUsageReader()
+            _ = await Task.detached(priority: .utility) { reader.sample() }.value
+            while !Task.isCancelled {
+                try? await Task.sleep(for: ResourceAlertPolicy.watchInterval, tolerance: .seconds(1))
+                guard !Task.isCancelled else { return }
+                let (apps, memory) = await Task.detached(priority: .utility) {
+                    (reader.sample(), SystemMetricsReader.memoryUsage())
+                }.value
+                guard !Task.isCancelled, let self else { return }
+                check(apps, memoryUsed: memory, hot: isHot())
+            }
+        }
     }
 
     private func endAlert() {
+        watch?.cancel()
+        watch = nil
         quitCheck?.cancel()
         quitCheck = nil
         alert = nil
