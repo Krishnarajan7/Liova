@@ -45,16 +45,62 @@ struct SnapshotExport {
         try render("5-expanded-stack", .expanded, [build, charging, agent])
     }
 
+    /// More pages than the bar has room for: the rest wait in More.
+    @Test func exportCrowdedBar() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let crowded = try NotchChrome(defaults: #require(UserDefaults(suiteName: "SnapshotExport.crowded")))
+        let pages = [
+            ("shelf", "tray.full.fill", "Shelf"), ("timers", "timer", "Timers"), ("calendar", "calendar", "Calendar"),
+            ("weather", "cloud.sun.fill", "Weather"), ("system", "gauge.with.dots.needle.67percent", "System"),
+            ("clipboard", "doc.on.clipboard.fill", "Clipboard"), ("colors", "eyedropper", "Colors"),
+            ("sound", "speaker.wave.2.fill", "Sound"), ("record", "record.circle", "Record"),
+            ("notes", "note.text", "Notes"),
+        ]
+        for (id, symbol, title) in pages {
+            crowded.addPage(NotchChrome.Page(id: id, symbol: symbol, title: title) {
+                AnyView(Text(title).foregroundStyle(.white).frame(height: 60))
+            })
+        }
+        // Like the real status, it gives up detail before it would overflow.
+        crowded.trailingStatus = {
+            AnyView(ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Circle().fill(.green).frame(width: 6, height: 6)
+                    Image(systemName: "battery.75percent").foregroundStyle(.white)
+                    Text("76%").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                }
+                HStack(spacing: 6) {
+                    Circle().fill(.green).frame(width: 6, height: 6)
+                    Image(systemName: "battery.75percent").foregroundStyle(.white)
+                }
+            })
+        }
+        crowded.openSettings = {}
+        try render("6-bar-crowded", .expanded, [], chrome: crowded)
+        try render("7-bar-more", .expanded, [], chrome: crowded, page: NotchChrome.morePageID)
+        try render("8-bar-page-from-more", .expanded, [], chrome: crowded, page: "notes")
+    }
+
     let renderers = ActivityRendererRegistry()
     let chrome = NotchChrome()
 
-    private func render(_ name: String, _ presentation: NotchPresentation, _ activities: [Activity]) throws {
+    private func render(
+        _ name: String,
+        _ presentation: NotchPresentation,
+        _ activities: [Activity],
+        chrome: NotchChrome? = nil,
+        page: String? = nil
+    ) throws {
+        let chrome = chrome ?? self.chrome
         let engine = ActivityEngine()
         for activity in activities {
             try engine.start(activity)
         }
         let model = NotchModel(geometry: geometry, showsIdleVirtualNotch: true)
         model.presentation = presentation
+        if let page {
+            model.selectedPage = page
+        }
         let size = NotchLayout.panelSize(for: geometry)
 
         let view = ZStack(alignment: .top) {

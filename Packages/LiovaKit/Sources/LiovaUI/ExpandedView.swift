@@ -10,6 +10,8 @@ struct ExpandedView: View {
     let chrome: NotchChrome
     /// One selection highlight for both halves of the page bar, so it slides across.
     @Namespace private var pageHighlight
+    /// The camera row's width, for how many page icons fit beside the camera.
+    @State private var headerWidth: CGFloat = 0
 
     private static let maxQueued = 2
     private static let horizontalPadding: CGFloat = 18
@@ -42,17 +44,22 @@ struct ExpandedView: View {
     }
 
     /// The row beside the camera: pages on the left, status on the right. The middle stays
-    /// empty so nothing is ever drawn under the camera; pages that don't fit left of it go
-    /// on the right, before the status.
+    /// empty so nothing is ever drawn under the camera. The bar counts how many icons fit
+    /// each side (the right keeps room for the status and the gear); pages beyond that
+    /// wait in More, so a new page never pushes anything out of sight.
     private func header(brief: Activity?) -> some View {
         let notch = model.geometry.notchSize
-        let ids = chrome.barPageIDs
-        let leftIDs = Array(ids.prefix(PageBar.leftLimit))
-        let rightIDs = Array(ids.dropFirst(PageBar.leftLimit))
+        let side = max((headerWidth - notch.width - 8) / 2, 0)
+        let leftSlots = PageBar.slots(in: side)
+        let rightSlots = PageBar.slots(in: side - PageBar.statusRoom)
+        let layout = chrome.barLayout(slots: headerWidth > 0 ? leftSlots + rightSlots : .max)
+        let ids = layout.ids
+        let leftIDs = Array(ids.prefix(leftSlots > 0 ? leftSlots : ids.count))
+        let rightIDs = Array(ids.dropFirst(leftIDs.count))
         return HStack(spacing: 0) {
             HStack {
                 if ids.count > 1 {
-                    PageBar(model: model, chrome: chrome, ids: leftIDs, highlight: pageHighlight)
+                    PageBar(model: model, chrome: chrome, ids: leftIDs, inMore: layout.inMore, highlight: pageHighlight)
                 }
                 Spacer(minLength: 0)
             }
@@ -61,7 +68,13 @@ struct ExpandedView: View {
             HStack(spacing: 6) {
                 Spacer(minLength: 0)
                 if !rightIDs.isEmpty {
-                    PageBar(model: model, chrome: chrome, ids: rightIDs, highlight: pageHighlight)
+                    PageBar(
+                        model: model,
+                        chrome: chrome,
+                        ids: rightIDs,
+                        inMore: layout.inMore,
+                        highlight: pageHighlight
+                    )
                 }
                 if let brief {
                     BriefChip(activity: brief)
@@ -80,7 +93,9 @@ struct ExpandedView: View {
             .frame(minWidth: 0, maxWidth: .infinity)
         }
         .frame(height: max(notch.height - 6, 0))
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width.rounded() }, action: { headerWidth = $0 })
         .animation(Motion.spring(response: 0.3, dampingFraction: 0.9), value: brief?.id)
+        .animation(Motion.spring(response: 0.3, dampingFraction: 0.9), value: ids)
     }
 
     /// The selected page at its natural height, which the notch fits around: the camera
@@ -91,6 +106,9 @@ struct ExpandedView: View {
             ZStack(alignment: .topLeading) {
                 if selected == NotchChrome.homePageID {
                     HomePage(engine: engine, renderers: renderers)
+                        .transition(Self.pageTransition)
+                } else if selected == NotchChrome.morePageID {
+                    MorePage(model: model, chrome: chrome)
                         .transition(Self.pageTransition)
                 } else if let page = chrome.visiblePages.first(where: { $0.id == selected }) {
                     page.content()
@@ -168,57 +186,6 @@ private struct HomePage: View {
         insertion: .opacity.combined(with: .offset(y: 6)).animation(Motion.swap.delay(0.05)),
         removal: .opacity.animation(Motion.contentOut)
     )
-}
-
-/// Page icons with a highlight that slides to the selected one.
-private struct PageBar: View {
-    let model: NotchModel
-    let chrome: NotchChrome
-    let ids: [String]
-    let highlight: Namespace.ID
-
-    /// Left of the camera is about 125 pt on a 14" MacBook: six slim icons. The right side
-    /// shares its room with the status and the gear, so it takes the rest.
-    static let leftLimit = 6
-
-    var body: some View {
-        let width: CGFloat = ids.count > 5 ? 19 : ids.count > 4 ? 22 : 26
-        HStack(spacing: ids.count > 4 ? 1 : 2) {
-            ForEach(ids, id: \.self) { id in
-                let isSelected = model.selectedPage == id
-                Button {
-                    withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.82)) {
-                        model.selectedPage = id
-                    }
-                } label: {
-                    Image(systemName: symbol(for: id))
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(.white.opacity(isSelected ? 1 : 0.45))
-                        .frame(width: width, height: 22)
-                        .background {
-                            if isSelected {
-                                Capsule()
-                                    .fill(.white.opacity(0.15))
-                                    .matchedGeometryEffect(id: "selection", in: highlight)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .help(title(for: id))
-                .accessibilityLabel(Text(title(for: id)))
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-    }
-
-    private func symbol(for id: String) -> String {
-        id == NotchChrome.homePageID ? "house.fill" : chrome.pages.first { $0.id == id }?.symbol ?? "circle"
-    }
-
-    private func title(for id: String) -> String {
-        id == NotchChrome.homePageID ? "Home" : chrome.pages.first { $0.id == id }?.title ?? ""
-    }
 }
 
 private struct HeaderButton: View {
