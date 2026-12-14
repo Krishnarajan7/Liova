@@ -19,8 +19,15 @@ SIGN_IDENTITY ?= $(shell security find-identity -v -p codesigning 2>/dev/null | 
 # Set VERSION to stamp a release, e.g. `make release VERSION=0.2.0`.
 VERSION       ?=
 
+# Release builds for any Mac, so it's universal (project.yml). A destination naming an
+# architecture builds only that one, whatever ARCHS says: every release up to 1.8.2 came
+# from an Apple Silicon runner as arm64 only and wouldn't open on Intel. Debug builds only
+# this Mac's architecture (faster).
+comma         := ,
+DESTINATION   := $(if $(filter Release,$(CONFIG)),generic/platform=macOS,platform=macOS$(comma)arch=$(shell uname -m))
+
 XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
-	-derivedDataPath $(DERIVED) -destination 'platform=macOS,arch=$(shell uname -m)' \
+	-derivedDataPath $(DERIVED) -destination '$(DESTINATION)' \
 	CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" $(if $(VERSION),MARKETING_VERSION=$(VERSION),)
 
 .PHONY: help setup project vendor dev-cert build bundle-cli release run perf cli site test test-intel lint format format-check clean
@@ -61,6 +68,12 @@ bundle-cli: ## Put the `liova` CLI inside the built app (Contents/Helpers) and r
 release: ## Build a universal release DMG: make release VERSION=0.2.0
 	@test -n "$(VERSION)" || { echo "Usage: make release VERSION=x.y.z"; exit 2; }
 	$(MAKE) --no-print-directory build bundle-cli CONFIG=Release VERSION=$(VERSION) SIGN_IDENTITY=-
+	@# Never ship an app that only opens on one kind of Mac.
+	@archs="$$(lipo -archs "$(DERIVED)/Build/Products/Release/Liova.app/Contents/MacOS/Liova")"; \
+	for arch in arm64 x86_64; do \
+		case " $$archs " in *" $$arch "*) ;; \
+		*) echo "error: Liova.app is built for $$archs, not $$arch; a release must be universal"; exit 1 ;; esac; \
+	done
 	scripts/release/sign-app.sh "$(DERIVED)/Build/Products/Release/Liova.app" "$(SIGN_IDENTITY)"
 	scripts/release/make-dmg.sh "$(DERIVED)/Build/Products/Release/Liova.app" "$(VERSION)" "$(DERIVED)/release"
 
