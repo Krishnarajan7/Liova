@@ -211,6 +211,11 @@ public final class LiovaSettings {
         didSet { store(agentsOverMusic, .agentsOverMusic) }
     }
 
+    /// Show agents on the Touch Bar's Control Strip too (Macs with a Touch Bar only).
+    public var agentsOnTouchBar: Bool {
+        didSet { store(agentsOnTouchBar, .agentsOnTouchBar) }
+    }
+
     /// Look for a new version once a day (one request to GitHub's public API).
     public var automaticUpdateChecks: Bool {
         didSet { store(automaticUpdateChecks, .automaticUpdateChecks) }
@@ -293,62 +298,14 @@ public final class LiovaSettings {
         temperatureUnit = defaults.string(forKey: Key.temperatureUnit.rawValue)
             .flatMap(TemperatureUnit.init(rawValue:)) ?? .automatic
         rainAlertsEnabled = defaults.object(forKey: Key.rainAlertsEnabled.rawValue) as? Bool ?? true
-        agentOpensNotchForApprovals = defaults.object(forKey: Key.agentOpensNotchForApprovals.rawValue) as? Bool
-            ?? true
+        agentOpensNotchForApprovals = defaults.object(forKey: Key.agentOpensNotchForApprovals.rawValue) as? Bool ?? true
         agentsOverMusic = defaults.object(forKey: Key.agentsOverMusic.rawValue) as? Bool ?? true
+        agentsOnTouchBar = defaults.object(forKey: Key.agentsOnTouchBar.rawValue) as? Bool ?? false
         lowBatteryThreshold = min(max(defaults.object(forKey: Key.lowBatteryThreshold.rawValue) as? Int ?? 20, 5), 50)
         automaticUpdateChecks = defaults.object(forKey: Key.automaticUpdateChecks.rawValue) as? Bool ?? true
         betaUpdates = defaults.object(forKey: Key.betaUpdates.rawValue) as? Bool ?? false
         skippedUpdateVersion = defaults.string(forKey: Key.skippedUpdateVersion.rawValue)
         lastUpdateCheck = defaults.object(forKey: Key.lastUpdateCheck.rawValue) as? Date
-    }
-
-    private enum Key: String {
-        case automaticUpdateChecks
-        case betaUpdates
-        case skippedUpdateVersion
-        case lastUpdateCheck
-        case openOnHover
-        case hoverDelay
-        case displayPlacement
-        case hapticsEnabled
-        case showVirtualNotchWhenIdle
-        case batteryActivitiesEnabled
-        case lowBatteryThreshold
-        case hudReplacementEnabled
-        case nowPlayingEnabled
-        case hudStyle
-        case notchStyle
-        case hasSeenWelcome
-        case calendarEnabled
-        case captureIndicatorEnabled
-        case resourceAlertsEnabled
-        case callControlsEnabled
-        case clipboardHistoryEnabled
-        case soundPageEnabled
-        case colorPickerEnabled
-        case colorFormat
-        case worldClockCities
-        case hotkeysEnabled
-        case customShortcuts
-        case recordingControlsEnabled
-        case unlockAnimationEnabled
-        case hideInFullScreen
-        case musicBars
-        /// Before `musicBars`: a plain on/off switch.
-        case animatedMusicBars
-        case downloadsEnabled
-        case telegramDownloadsEnabled
-        case agentIslandEnabled
-        case headphonesEnabled
-        case lyricsEnabled
-        case lyricsInClosedNotch
-        case weatherEnabled
-        case weatherPlace
-        case temperatureUnit
-        case rainAlertsEnabled
-        case agentOpensNotchForApprovals
-        case agentsOverMusic
     }
 }
 

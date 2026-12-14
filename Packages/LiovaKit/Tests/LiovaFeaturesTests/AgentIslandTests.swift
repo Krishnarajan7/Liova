@@ -73,6 +73,21 @@ struct AgentIslandTests {
         #expect(AgentUsagePolicy.parts(for: stale, now: now).map(\.text) == ["5h 5%"])
     }
 
+    @Test func knowsWhetherAToolIsStillRunning() {
+        feature.handle(event(.toolStarted, detail: "Running a subagent"))
+        #expect(feature.sessions["claude-code.s1"]?.toolRunning == true)
+        feature.handle(event(.toolFinished))
+        #expect(feature.sessions["claude-code.s1"]?.toolRunning == false)
+        // The notch still shows the last tool.
+        #expect(feature.sessions["claude-code.s1"]?.detail == "Running a subagent")
+        #expect(feature.sessions["claude-code.s1"]?.toolsThisTurn == 1)
+        // A new turn starts counting again.
+        feature.handle(event(.finished))
+        feature.handle(event(.working))
+        #expect(feature.sessions["claude-code.s1"]?.toolsThisTurn == 0)
+        feature.stop()
+    }
+
     @Test func jumpsToWhereTheSessionRuns() {
         feature.handle(event(.working)) { terminal }
         #expect(feature.canJump(toAgent: "claude-code", sessionID: "s1"))

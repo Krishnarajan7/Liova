@@ -15,6 +15,7 @@ Agent Island shows what your coding agent is doing, right in the notch: when it 
 - [Cursor](#cursor)
 - [What Liova sees](#what-liova-sees)
 - [Approve and deny](#approve-and-deny)
+- [The Touch Bar](#the-touch-bar)
 - [Uninstall](#uninstall)
 - [Troubleshooting](#troubleshooting)
 - [How it works](#how-it-works)
@@ -170,6 +171,27 @@ Good to know:
 - **Claude Code only.** Codex, Gemini CLI and Cursor don't report their usage to anything Liova can read.
 - **What's read:** the numbers above, the model's name and the project folder's name. Nothing else in the status line data is used.
 - The numbers are the latest any Claude Code session reported, and update whenever Claude Code refreshes its status line (after each reply).
+
+## The Touch Bar
+
+On a MacBook Pro with a Touch Bar, Agent Island can show there too, over whatever app is in front, so you see your agent even with the notch closed (and on the many Touch Bar Macs that have no notch). Turn it on in **Settings → Agents → Show agents on the Touch Bar**. The setting only appears on Macs with a Touch Bar, and nothing about it runs on other Macs.
+
+While an agent runs, the Touch Bar shows:
+
+- **A mascot** that acts out what the agent is doing: typing at a little terminal while a command runs, scribbling while it edits, sweeping a magnifying glass while it reads or searches, a globe for the web, a wrench for other tools, a small buddy for a subagent, waving when it needs you, cheering when it's done. Tap it to go to the agent's terminal. Each agent has its own character in its own colour: a round sprite for Claude Code, a boxy robot for Codex, a two-antenna sprite for Gemini CLI and a cat for Cursor.
+- **What it's doing**, in a word and a line: `Working · Running npm test · 2m 10s`, `Needs you`, `Done! · Finished in 4s`, `Ready`. "Done!" shows only for a turn that ran a tool or took a while; a quick answer goes straight back to "Ready".
+- **Allow and Deny** when the agent asks for permission (Claude Code and Codex, as in the notch). A request brings the bar back even if you'd tucked it away.
+- **Stats** (the chart button on the right): Claude Code's 5-hour and weekly limits with when they reset, how full the context is, and today's tokens, prompts and sessions. The limits need [usage](#claude-codes-usage-limits) turned on. The other agents don't report their usage, and the page says so.
+
+While the agent waits for your next prompt, its mascot keeps itself busy: it looks around, goes for a walk, chases a butterfly, runs, hops and naps. After five minutes it falls asleep.
+
+The system's close box (×) tucks the bar into the Control Strip; tap the mascot there to bring it back. A new turn or a permission request brings it back too. When the last agent session ends, everything goes away and the Touch Bar is exactly as macOS left it.
+
+**Today's totals** come from Claude Code's transcripts (`~/.claude/projects`), read only when you open the Stats page and at most once a minute. Only numbers are read from them: each message's token counts, its ID, the session ID, the time, and whether a line is a typed prompt or a tool result. Your prompts, Claude's replies and tool output are never kept, shown or sent anywhere.
+
+**Good to know:** the Touch Bar has no public API for staying on screen over other apps, so this uses the same private Control Strip calls as other Touch Bar apps ([ADR-018](DECISIONS.md#adr-018-agent-island-on-the-touch-bar-through-the-private-control-strip-calls)). If a macOS update removes them, agents simply stop showing on the Touch Bar; the notch is unaffected. Typing slash commands from the Touch Bar isn't there yet.
+
+The idea comes from [Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude) by Syed Ali Asghar, built on [Touchbar Claude](https://github.com/nokzon/touchbar-claude) by Janelle Tan. Liova's version is written from scratch and its mascots are its own.
 
 ## Uninstall
 

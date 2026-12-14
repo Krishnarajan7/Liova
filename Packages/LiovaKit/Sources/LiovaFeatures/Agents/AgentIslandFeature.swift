@@ -154,12 +154,22 @@ public final class AgentIslandFeature {
             sessions[key] = session
             return
         }
-        apply(event, to: &session, key: key)
+        apply(event, to: &session, key: key, at: date)
         sessions[key] = session
         publish(session, at: date)
     }
 
-    private func apply(_ event: AgentEvent, to session: inout AgentSession, key: String) {
+    private func apply(_ event: AgentEvent, to session: inout AgentSession, key: String, at date: Date) {
+        if event.kind == .working || event.kind == .toolStarted,
+           session.state != .working || session.turnStartedAt == nil
+        {
+            session.turnStartedAt = date
+            session.toolsThisTurn = 0
+        }
+        if event.kind == .toolStarted {
+            session.toolsThisTurn += 1
+        }
+        session.toolRunning = event.kind == .toolStarted
         switch event.kind {
         case .working:
             answerElsewhere(sessionKey: key)
@@ -177,6 +187,7 @@ public final class AgentIslandFeature {
             answerElsewhere(sessionKey: key)
             session.state = .finished
             session.detail = nil
+            session.finishedAt = date
         case .sessionStarted, .sessionEnded, .usage:
             break // handled by the caller
         }

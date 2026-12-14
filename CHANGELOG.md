@@ -10,6 +10,16 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+### Added
+
+- **Agent Island on the Touch Bar.** On MacBook Pros with a Touch Bar, your coding agent now
+  shows there too, over every app: a little mascot that acts out what the agent is doing
+  (typing at a terminal, editing, searching, browsing), how long it has been working, and
+  Allow / Deny when it asks for permission. A second page shows Claude Code's 5-hour, weekly
+  and context usage and today's tokens, prompts and sessions. Each agent has its own
+  character, and while an agent waits for you, its mascot wanders about. Turn it on in
+  Settings → Agents (the setting only appears on Macs with a Touch Bar).
+
 ### Fixed
 
 - **The download works on Intel Macs.** Releases were built for Apple Silicon only, so on an
