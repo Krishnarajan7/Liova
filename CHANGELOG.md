@@ -10,6 +10,12 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The download works on Intel Macs.** Releases were built for Apple Silicon only, so on an
+  Intel Mac the app wouldn't open ("incorrect executable format"). Releases are now universal,
+  and the release build refuses to make a DMG that isn't.
+
 ## [1.8.2] - 2026-12-13
 
 ### Added
