@@ -22,6 +22,7 @@ struct LiovaSettingsTests {
         #expect(!settings.lyricsEnabled)
         #expect(settings.lyricsInClosedNotch)
         #expect(settings.agentsOverMusic)
+        #expect(!settings.agentsOnTouchBar)
         #expect(settings.notchStyle == .black)
         #expect(settings.resourceAlertsEnabled)
     }

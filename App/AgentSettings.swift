@@ -1,11 +1,14 @@
 import LiovaCore
 import LiovaFeatures
+import LiovaProviders
 import SwiftUI
 
 /// The Agents tab: coding agents in the notch, and connecting each one.
 struct AgentSettings: View {
     @Bindable var settings: LiovaSettings
     @State private var connections = AgentConnections()
+    /// Looked up once when the tab opens; the Touch Bar setting is hidden on other Macs.
+    @State private var hasTouchBar = TouchBarHardware.isPresent()
 
     var body: some View {
         Form {
@@ -69,6 +72,18 @@ struct AgentSettings: View {
                     if let problem = connections.usageProblem {
                         Text(problem).foregroundStyle(.orange)
                     }
+                }
+            }
+            if hasTouchBar {
+                Section {
+                    Toggle("Show agents on the Touch Bar", isOn: $settings.agentsOnTouchBar)
+                        .disabled(!settings.agentIslandEnabled)
+                } footer: {
+                    Text(
+                        "While an agent runs, a little mascot on the Touch Bar shows what it's doing, with "
+                            + "Allow and Deny when it asks for permission and a page with Claude Code's usage. "
+                            + "Nothing shows while no agent is running."
+                    )
                 }
             }
         }

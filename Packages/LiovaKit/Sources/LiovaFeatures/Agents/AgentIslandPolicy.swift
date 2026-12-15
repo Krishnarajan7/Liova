@@ -134,6 +134,16 @@ public struct AgentSession: Identifiable, Equatable, Sendable {
     public var state: State
     public var detail: String?
     public var updatedAt: Date
+    /// When the current (or last) turn started, for "Working · 2m 10s" and "Finished in 4s".
+    public var turnStartedAt: Date?
+    /// When the last turn finished.
+    public var finishedAt: Date?
+    /// Whether the tool in `detail` is still running. The notch keeps showing the last tool
+    /// until the next one; the Touch Bar's mascot goes back to thinking once it's done.
+    public var toolRunning = false
+    /// Tools run in the current (or last) turn: a turn that ran none and was over in a
+    /// moment didn't really do anything, so the Touch Bar doesn't cheer "Done!" for it.
+    public var toolsThisTurn = 0
 }
 
 /// A permission request waiting for the user's answer.

@@ -49,6 +49,11 @@ final class AppCoordinator {
     let hud: HUDFeature
     let agents: AgentIslandFeature
     let downloads: DownloadsFeature
+    /// Agent Island on the Touch Bar. Does nothing until the setting is on, and nothing at
+    /// all on a Mac without a Touch Bar.
+    @ObservationIgnored private lazy var touchBarAgents = TouchBarAgents(
+        feature: agents, settings: settings, system: SystemTouchBar()
+    )
     /// Nil provider when the adapter isn't bundled (e.g. a build without `make vendor`).
     @ObservationIgnored private(set) lazy var nowPlaying = NowPlayingFeature(
         engine: engine,
@@ -116,6 +121,7 @@ final class AppCoordinator {
         weather.syncWithSettings()
         updates.syncWithSettings()
         startPluginServer()
+        touchBarAgents.syncWithSettings()
         observeSettings()
         problemReports.start()
         Log.app.info("Liova started")
@@ -138,6 +144,7 @@ final class AppCoordinator {
         lyrics.syncWithSettings()
         hud.syncWithSettings()
         agents.syncWithSettings()
+        touchBarAgents.syncWithSettings()
         downloads.syncWithSettings()
         capture.syncWithSettings()
         resourceAlerts.syncWithSettings()
@@ -167,6 +174,7 @@ final class AppCoordinator {
         battery.stop()
         nowPlaying.stop()
         hud.stop()
+        touchBarAgents.stop()
         agents.stop()
         timers.stop()
         capture.stop()
