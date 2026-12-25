@@ -25,20 +25,28 @@ struct ArtworkTintTests {
         #expect(tint.brightnessComponent >= 0.88)
     }
 
-    @Test func blackAndWhiteArtHasNoTint() throws {
+    @Test func blackAndWhiteArtIsNeutral() throws {
         let art = try image { context in
             context.setFillColor(gray: 0.05, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
             context.setFillColor(gray: 0.95, alpha: 1)
             context.fill(CGRect(x: 10, y: 10, width: 20, height: 20))
         }
-        #expect(ArtworkTint.color(of: art) == nil)
+        #expect(ArtworkTint.color(of: art) == ArtworkTint.neutral)
     }
 
-    @Test func aDarkColourIsLiftedButNeverNeon() throws {
-        let tint = try #require(ArtworkTint.color(ofSamples: Array(
+    @Test func aTraceOfColourInBlackAndWhiteArtIsStillNeutral() {
+        // Near-black with a hint of red is fully saturated, and warm greys are slightly so.
+        let nearBlack = NSColor(srgbRed: 0.02, green: 0, blue: 0, alpha: 1)
+        let warmGrey = NSColor(srgbRed: 0.52, green: 0.49, blue: 0.47, alpha: 1)
+        let samples = Array(repeating: nearBlack, count: 72) + Array(repeating: warmGrey, count: 72)
+        #expect(ArtworkTint.color(ofSamples: samples) == ArtworkTint.neutral)
+    }
+
+    @Test func aDarkColourIsLiftedButNeverNeon() {
+        let tint = ArtworkTint.color(ofSamples: Array(
             repeating: NSColor(srgbRed: 0.35, green: 0.02, blue: 0.05, alpha: 1), count: 20
-        )))
+        ))
         #expect(tint.brightnessComponent >= 0.88)
         #expect(tint.saturationComponent <= 0.8)
     }
