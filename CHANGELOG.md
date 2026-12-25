@@ -10,6 +10,8 @@ released, its section becomes the GitHub release notes.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-25
+
 ### Added
 
 - **Agent Island on the Touch Bar.** On MacBook Pros with a Touch Bar, your coding agent now
